@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /cabinet
+Disallow: /media/
+Disallow: /demo
+Disallow: /order/thanks
+
+Sitemap: https://bany-evgenya.vercel.app/sitemap.xml

@@ -1,0 +1,623 @@
+
+
+
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="theme-color" content="#14100d">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Калькулятор стоимости отделки бани — Евгений. Отделка парных</title>
+  <meta name="description" content="Предварительный расчёт работ по внутренней отделке бани по прайсу: каждая строка с номером позиции. Материалы считаются отдельно, итог — после замера.">
+  <link rel="canonical" href="https://bany-evgenya.vercel.app/calculator">
+
+  
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Евгений. Отделка парных">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Калькулятор стоимости отделки бани — Евгений. Отделка парных">
+  <meta property="og:description" content="Предварительный расчёт работ по внутренней отделке бани по прайсу: каждая строка с номером позиции. Материалы считаются отдельно, итог — после замера.">
+  <meta property="og:url" content="https://bany-evgenya.vercel.app/calculator">
+  <meta property="og:image" content="https://bany-evgenya.vercel.app/static/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Парная после отделки: полки, подсветка, каменный печной угол">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/banya.css">
+
+  
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "\u0413\u043b\u0430\u0432\u043d\u0430\u044f",
+      "item": "https://bany-evgenya.vercel.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "\u041a\u0430\u043b\u044c\u043a\u0443\u043b\u044f\u0442\u043e\u0440 \u0441\u0442\u043e\u0438\u043c\u043e\u0441\u0442\u0438",
+      "item": "https://bany-evgenya.vercel.app/calculator"
+    }
+  ]
+}
+</script>
+  
+
+  
+</head>
+<body class="">
+  <a class="skip-link sr-only" href="#main">К содержимому</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-logo" href="/" aria-label="Евгений. Отделка парных — на главную">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true" focusable="false">
+          <path d="M17 3.5 6.5 15.5h3.2v14.8h14.6V15.5h3.2L17 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M17 3.5v26.8M12.3 30.3V18.6h9.4v11.7" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+        </svg>
+        <span class="site-logo__text">
+          <span class="site-logo__name">Евгений</span>
+          <span class="site-logo__tag">Отделка парных</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Разделы">
+        <a href="/#services">Услуги</a>
+        <a href="/#work">Наши работы</a>
+        <a href="/#terms">Материалы</a>
+        <a href="/calculator" aria-current="page">Стоимость</a>
+        <a href="/#how">Как работаем</a>
+        <a href="/#faq">Вопросы</a>
+        <a href="/#order">Контакты</a>
+      </nav>
+
+      <a class="site-header__phone" href="tel:+79126336319"><svg class="icon " width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg> +7 (912) 633-63-19</a>
+      <a class="btn fill btn-sm header-cta" href="/calculator">Рассчитать стоимость</a>
+
+      <details class="menu-toggle">
+        <summary aria-label="Меню"><svg class="icon " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7.5h16M4 12h16M4 16.5h16"/></svg></summary>
+        <div class="menu-sheet">
+          <a href="/#services">Услуги</a>
+          <a href="/#work">Наши работы</a>
+          <a href="/#terms">Материалы</a>
+          <a href="/calculator">Стоимость</a>
+          <a href="/articles">Статьи</a>
+          <a href="/gde-rabotaem">Где работаем</a>
+          <a href="/#how">Как работаем</a>
+          <a href="/#faq">Вопросы</a>
+          <a href="/#order">Контакты</a>
+          <a href="/order">Оставить заявку</a>
+          <a href="tel:+79126336319">Позвонить +7 (912) 633-63-19</a>
+          
+          <a href="/privacy">Политика конфиденциальности</a>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main id="main">
+    
+      <div class="wrap page">
+        
+<nav class="crumbs" aria-label="Хлебные крошки">
+  <ol>
+    <li><a href="/">Главная</a></li>
+    <li><span aria-current="page">Калькулятор стоимости</span></li>
+  </ol>
+</nav>
+<header class="page-head">
+  <p class="eyebrow">Калькулятор</p>
+  <h1 class="h1">Сколько стоит отделка бани</h1>
+  <p class="lead">Укажите размеры помещений и отметьте работы — увидите предварительную сумму по прайсу.
+    Каждая строка с номером позиции прайса, чтобы было видно, из чего сложилась цена.</p>
+</header>
+
+<form method="get" action="/calculator" class="calc" data-calc>
+  <input type="hidden" name="calc" value="1">
+  <div class="calc-grid">
+    <div class="calc-form">
+
+      <fieldset class="calc-block">
+        <legend>Размеры помещений</legend>
+        <p class="calc-block__hint">Длина и ширина — в метрах. Из них считаются пол, потолок и стены.
+          Ноль в размерах — помещение не считаем.</p>
+        
+          <div class="calc-room">
+            <span class="calc-room__name">Парная</span>
+            <label class="calc-field">
+              <span>Длина, м</span>
+              <input class="input" type="number" name="p_len" min="0" max="30" step="0.1"
+                     inputmode="decimal" value="2.5">
+            </label>
+            <label class="calc-field">
+              <span>Ширина, м</span>
+              <input class="input" type="number" name="p_wid" min="0" max="30" step="0.1"
+                     inputmode="decimal" value="2.0">
+            </label>
+            <label class="calc-field">
+              <span>Высота, м</span>
+              <input class="input" type="number" name="p_hgt" min="0" max="5" step="0.1"
+                     inputmode="decimal" value="2.2">
+            </label>
+          </div>
+        
+          <div class="calc-room">
+            <span class="calc-room__name">Моечная</span>
+            <label class="calc-field">
+              <span>Длина, м</span>
+              <input class="input" type="number" name="m_len" min="0" max="30" step="0.1"
+                     inputmode="decimal" value="1.8">
+            </label>
+            <label class="calc-field">
+              <span>Ширина, м</span>
+              <input class="input" type="number" name="m_wid" min="0" max="30" step="0.1"
+                     inputmode="decimal" value="1.5">
+            </label>
+            <label class="calc-field">
+              <span>Высота, м</span>
+              <input class="input" type="number" name="m_hgt" min="0" max="5" step="0.1"
+                     inputmode="decimal" value="2.2">
+            </label>
+          </div>
+        
+          <div class="calc-room">
+            <span class="calc-room__name">Комната отдыха</span>
+            <label class="calc-field">
+              <span>Длина, м</span>
+              <input class="input" type="number" name="r_len" min="0" max="30" step="0.1"
+                     inputmode="decimal" value="0.0">
+            </label>
+            <label class="calc-field">
+              <span>Ширина, м</span>
+              <input class="input" type="number" name="r_wid" min="0" max="30" step="0.1"
+                     inputmode="decimal" value="0.0">
+            </label>
+            <label class="calc-field">
+              <span>Высота, м</span>
+              <input class="input" type="number" name="r_hgt" min="0" max="5" step="0.1"
+                     inputmode="decimal" value="0.0">
+            </label>
+          </div>
+        
+      </fieldset>
+
+      <fieldset class="calc-block">
+        <legend>Объёмы, которые не выводятся из размеров</legend>
+        <div class="calc-manual">
+          <label class="calc-field">
+            <span>Площадь полков, м²</span>
+            <input class="input" type="number" name="shelves" min="0" max="60" step="0.5"
+                   inputmode="decimal" value="6.0">
+          </label>
+          <label class="calc-field">
+            <span>Огнеупорный экран, м²</span>
+            <input class="input" type="number" name="screen" min="0" max="40" step="0.5"
+                   inputmode="decimal" value="0.0">
+          </label>
+          <label class="calc-field">
+            <span>Облицовка печного угла камнем, м²</span>
+            <input class="input" type="number" name="stone" min="0" max="60" step="0.5"
+                   inputmode="decimal" value="0.0">
+          </label>
+          <label class="calc-field">
+            <span>Зон освещения</span>
+            <input class="input" type="number" name="zones" min="0" max="40" step="1"
+                   inputmode="numeric" value="2">
+          </label>
+        </div>
+      </fieldset>
+
+      
+        <fieldset class="calc-block">
+          <legend>Парная: пол и потолок</legend>
+          <div class="calc-works">
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_p_floor" value="1" checked>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Пол: каркас, утепление, паро- и гидроизоляция, доска, пропитка</span>
+                  <span class="calc-work__meta">прайс, поз. 11 &middot; 4 368 ₽ за м²</span>
+                </span>
+              </label>
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_p_ceil_frame" value="1" checked>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Потолочный каркас с утеплением и фольгированием</span>
+                  <span class="calc-work__meta">прайс, поз. 12 &middot; 1 200 ₽ за м²</span>
+                </span>
+              </label>
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_p_ceil_board" value="1" checked>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Монтаж потолочной доски</span>
+                  <span class="calc-work__meta">прайс, поз. 14 &middot; 2 000 ₽ за м²</span>
+                </span>
+              </label>
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_p_ceil_paint" value="1" checked>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Пропитка потолка защитным составом</span>
+                  <span class="calc-work__meta">прайс, поз. 15 &middot; 640 ₽ за м²</span>
+                </span>
+              </label>
+            
+          </div>
+        </fieldset>
+      
+        <fieldset class="calc-block">
+          <legend>Парная: стены</legend>
+          <div class="calc-works">
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_p_wall_frame" value="1" checked>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Стеновой каркас с утеплением, пароизоляцией и фольгой</span>
+                  <span class="calc-work__meta">прайс, поз. 17 &middot; 1 320 ₽ за м²</span>
+                </span>
+              </label>
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_p_wall_board" value="1" checked>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Монтаж стеновой доски, скрытый крепёж</span>
+                  <span class="calc-work__meta">прайс, поз. 19 &middot; 1 680 ₽ за м²</span>
+                </span>
+              </label>
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_p_wall_paint" value="1" checked>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Пропитка стен защитным составом</span>
+                  <span class="calc-work__meta">прайс, поз. 20 &middot; 640 ₽ за м²</span>
+                </span>
+              </label>
+            
+          </div>
+        </fieldset>
+      
+        <fieldset class="calc-block">
+          <legend>Полки</legend>
+          <div class="calc-works">
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_p_shelves" value="1" checked>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Монтаж полков и подспинников</span>
+                  <span class="calc-work__meta">прайс, поз. 27 &middot; 5 200 ₽ за м² &middot; Площадь полков в парной, м²</span>
+                </span>
+              </label>
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_p_shelves_paint" value="1" checked>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Пропитка полков и подспинников маслом</span>
+                  <span class="calc-work__meta">прайс, поз. 29 &middot; 640 ₽ за м² &middot; Та же площадь, что у монтажа полков</span>
+                </span>
+              </label>
+            
+          </div>
+        </fieldset>
+      
+        <fieldset class="calc-block">
+          <legend>Печь и печной угол</legend>
+          <div class="calc-works">
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_stove" value="1" checked>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Монтаж печи</span>
+                  <span class="calc-work__meta">прайс, поз. 32 &middot; 8 000 ₽ за шт</span>
+                </span>
+              </label>
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_chimney" value="1" checked>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Монтаж дымохода</span>
+                  <span class="calc-work__meta">прайс, поз. 34 &middot; 8 000 ₽ за шт</span>
+                </span>
+              </label>
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_screen" value="1">
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Огнеупорный экран</span>
+                  <span class="calc-work__meta">прайс, поз. 35 &middot; 1 720 ₽ за м² &middot; Площадь экрана, м²</span>
+                </span>
+              </label>
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_stone" value="1">
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Облицовка натуральным камнем (рваный камень)</span>
+                  <span class="calc-work__meta">прайс, поз. 36 &middot; 2 800 ₽ за м² &middot; Площадь облицовки, м²</span>
+                </span>
+              </label>
+            
+          </div>
+        </fieldset>
+      
+        <fieldset class="calc-block">
+          <legend>Вентиляция</legend>
+          <div class="calc-works">
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_vent_kubastu" value="1" checked>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Вентиляция КуБасту внутри парной</span>
+                  <span class="calc-work__meta">прайс, поз. 40 &middot; 5 280 ₽ за шт</span>
+                </span>
+              </label>
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_vent_breath" value="1">
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Вентиляция «Второе дыхание» с кнопкой</span>
+                  <span class="calc-work__meta">прайс, поз. 41 &middot; 6 400 ₽ за шт</span>
+                </span>
+              </label>
+            
+          </div>
+        </fieldset>
+      
+        <fieldset class="calc-block">
+          <legend>Моечная</legend>
+          <div class="calc-works">
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_m_floor" value="1">
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Монтаж напольного трапа в моечной</span>
+                  <span class="calc-work__meta">прайс, поз. 10 &middot; 4 000 ₽ за м²</span>
+                </span>
+              </label>
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_m_walls" value="1">
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Обшивка стен моечной доской</span>
+                  <span class="calc-work__meta">прайс, поз. 19 &middot; 1 680 ₽ за м²</span>
+                </span>
+              </label>
+            
+          </div>
+        </fieldset>
+      
+        <fieldset class="calc-block">
+          <legend>Прочее</legend>
+          <div class="calc-works">
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_electric" value="1" checked>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Услуги электрика</span>
+                  <span class="calc-work__meta">прайс, поз. 51 &middot; 2 800 ₽ за зона &middot; Зон освещения</span>
+                </span>
+              </label>
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_door" value="1" checked>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Монтаж дверного блока с обналичниками</span>
+                  <span class="calc-work__meta">прайс, поз. 46 &middot; 8 000 ₽ за шт</span>
+                </span>
+              </label>
+            
+              <label class="calc-work">
+                <input type="checkbox" name="w_trash" value="1" checked>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">Вывоз мусора</span>
+                  <span class="calc-work__meta">прайс, поз. 2 &middot; 4 000 ₽ за услуга</span>
+                </span>
+              </label>
+            
+          </div>
+        </fieldset>
+      
+
+      <noscript><button class="btn fill" type="submit">Рассчитать</button></noscript>
+    </div>
+
+    <aside class="calc-result" aria-live="polite">
+<p class="form-note" style="margin-top:14px"><strong>Это статическая копия сайта:</strong> живой пересчёт работает только на сервере. Здесь показан пример расчёта; точную смету мастер составит после замера.</p>
+
+      <div class="calc-result__card">
+        <p class="calc-result__label">Предварительно по прайсу</p>
+        <p class="calc-result__sum"><span class="num">187 032</span> ₽</p>
+        <p class="calc-result__note">Работы без материалов. Итоговая смета — после замера.</p>
+
+        
+          <ul class="calc-lines">
+            
+              <li>
+                <span class="calc-lines__name">Пол: каркас, утепление, паро- и гидроизоляция, доска, пропитка<span class="calc-lines__pos">поз. 11</span></span>
+                <span class="calc-lines__qty">5 м² × 4 368 ₽</span>
+                <span class="calc-lines__sum num">21 840 ₽</span>
+              </li>
+            
+              <li>
+                <span class="calc-lines__name">Потолочный каркас с утеплением и фольгированием<span class="calc-lines__pos">поз. 12</span></span>
+                <span class="calc-lines__qty">5 м² × 1 200 ₽</span>
+                <span class="calc-lines__sum num">6 000 ₽</span>
+              </li>
+            
+              <li>
+                <span class="calc-lines__name">Монтаж потолочной доски<span class="calc-lines__pos">поз. 14</span></span>
+                <span class="calc-lines__qty">5 м² × 2 000 ₽</span>
+                <span class="calc-lines__sum num">10 000 ₽</span>
+              </li>
+            
+              <li>
+                <span class="calc-lines__name">Пропитка потолка защитным составом<span class="calc-lines__pos">поз. 15</span></span>
+                <span class="calc-lines__qty">5 м² × 640 ₽</span>
+                <span class="calc-lines__sum num">3 200 ₽</span>
+              </li>
+            
+              <li>
+                <span class="calc-lines__name">Стеновой каркас с утеплением, пароизоляцией и фольгой<span class="calc-lines__pos">поз. 17</span></span>
+                <span class="calc-lines__qty">19,8 м² × 1 320 ₽</span>
+                <span class="calc-lines__sum num">26 136 ₽</span>
+              </li>
+            
+              <li>
+                <span class="calc-lines__name">Монтаж стеновой доски, скрытый крепёж<span class="calc-lines__pos">поз. 19</span></span>
+                <span class="calc-lines__qty">19,8 м² × 1 680 ₽</span>
+                <span class="calc-lines__sum num">33 264 ₽</span>
+              </li>
+            
+              <li>
+                <span class="calc-lines__name">Пропитка стен защитным составом<span class="calc-lines__pos">поз. 20</span></span>
+                <span class="calc-lines__qty">19,8 м² × 640 ₽</span>
+                <span class="calc-lines__sum num">12 672 ₽</span>
+              </li>
+            
+              <li>
+                <span class="calc-lines__name">Монтаж полков и подспинников<span class="calc-lines__pos">поз. 27</span></span>
+                <span class="calc-lines__qty">6 м² × 5 200 ₽</span>
+                <span class="calc-lines__sum num">31 200 ₽</span>
+              </li>
+            
+              <li>
+                <span class="calc-lines__name">Пропитка полков и подспинников маслом<span class="calc-lines__pos">поз. 29</span></span>
+                <span class="calc-lines__qty">6 м² × 640 ₽</span>
+                <span class="calc-lines__sum num">3 840 ₽</span>
+              </li>
+            
+              <li>
+                <span class="calc-lines__name">Монтаж печи<span class="calc-lines__pos">поз. 32</span></span>
+                <span class="calc-lines__qty">1 шт × 8 000 ₽</span>
+                <span class="calc-lines__sum num">8 000 ₽</span>
+              </li>
+            
+              <li>
+                <span class="calc-lines__name">Монтаж дымохода<span class="calc-lines__pos">поз. 34</span></span>
+                <span class="calc-lines__qty">1 шт × 8 000 ₽</span>
+                <span class="calc-lines__sum num">8 000 ₽</span>
+              </li>
+            
+              <li>
+                <span class="calc-lines__name">Вентиляция КуБасту внутри парной<span class="calc-lines__pos">поз. 40</span></span>
+                <span class="calc-lines__qty">1 шт × 5 280 ₽</span>
+                <span class="calc-lines__sum num">5 280 ₽</span>
+              </li>
+            
+              <li>
+                <span class="calc-lines__name">Услуги электрика<span class="calc-lines__pos">поз. 51</span></span>
+                <span class="calc-lines__qty">2 зона × 2 800 ₽</span>
+                <span class="calc-lines__sum num">5 600 ₽</span>
+              </li>
+            
+              <li>
+                <span class="calc-lines__name">Монтаж дверного блока с обналичниками<span class="calc-lines__pos">поз. 46</span></span>
+                <span class="calc-lines__qty">1 шт × 8 000 ₽</span>
+                <span class="calc-lines__sum num">8 000 ₽</span>
+              </li>
+            
+              <li>
+                <span class="calc-lines__name">Вывоз мусора<span class="calc-lines__pos">поз. 2</span></span>
+                <span class="calc-lines__qty">1 услуга × 4 000 ₽</span>
+                <span class="calc-lines__sum num">4 000 ₽</span>
+              </li>
+            
+          </ul>
+        
+
+        <div class="calc-result__acts">
+          <a class="btn fill" href="/order">Записаться на замер</a>
+          <a class="btn" href="tel:+79126336319" data-goal="call"><svg class="icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg> Позвонить</a>
+        </div>
+        <p class="calc-result__legal">
+          Расчёт справочный: он не заменяет смету. Число и состав этапов определяются индивидуально
+          (договор, п. 4.1), итоговая стоимость — после замера и сметы. Материалы считаются отдельно.
+        </p>
+      </div>
+    </aside>
+  </div>
+</form>
+
+      </div>
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <a class="site-logo" href="/">
+          <svg width="30" height="30" viewBox="0 0 34 34" fill="none" aria-hidden="true" focusable="false">
+            <path d="M17 3.5 6.5 15.5h3.2v14.8h14.6V15.5h3.2L17 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+          <span class="site-logo__text">
+            <span class="site-logo__name">Евгений</span>
+            <span class="site-logo__tag">Отделка парных</span>
+          </span>
+        </a>
+        <nav class="site-nav footer-nav" aria-label="Разделы в подвале">
+          <a href="/#services">Услуги</a>
+          <a href="/#work">Работы</a>
+          <a href="/calculator">Стоимость</a>
+          <a href="/articles">Статьи</a>
+          <a href="/gde-rabotaem">Где работаем</a>
+          <a href="/#faq">Вопросы</a>
+          <a href="/order">Заявка</a>
+        </nav>
+        <div class="footer-actions">
+          <a class="site-header__phone" href="tel:+79126336319"><svg class="icon " width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg> +7 (912) 633-63-19</a>
+          <div class="footer-social">
+            
+            
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Евгений. Отделка парных. Все права защищены. Обновлено 19.12.2026.</span>
+        <nav class="footer-links" aria-label="Служебные ссылки">
+          <a href="/privacy">Политика конфиденциальности</a>
+          <a href="/sitemap.xml">Карта сайта</a>
+          
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Наверх" data-to-top>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>
+  </button>
+
+  
+  <div class="mobile-cta" role="region" aria-label="Быстрая заявка">
+    <a class="mobile-cta__btn mobile-cta__btn--fill" href="/order"><svg class="icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 3.5 3.5 10.6l6.3 2.6 2.6 6.3 8.1-16Z"/><path d="m9.8 13.2 4.4-4.4"/></svg> Заявка</a>
+    <a class="mobile-cta__btn" href="tel:+79126336319"><svg class="icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg> Позвонить</a>
+  </div>
+
+  <script>
+    // Кнопка «наверх» показывается после первого экрана.
+    (function () {
+      var btn = document.querySelector("[data-to-top]");
+      if (!btn) return;
+      function sync() { btn.style.display = window.scrollY > 600 ? "grid" : "none"; }
+      window.addEventListener("scroll", sync, { passive: true });
+      btn.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+      sync();
+    })();
+  </script>
+
+  
+<script>
+</script>
+
+</body>
+</html>
