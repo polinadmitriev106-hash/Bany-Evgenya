@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Админка{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+{% set pill = {"queued": "pill-orange", "processing": "pill-orange", "done": "pill-green", "failed": "pill-red", "expired": ""} %}
+<header class="page-head page-head--row">
+  <div>
+    <p class="eyebrow">Управление</p>
+    <h1 class="h1">Админка</h1>
+  </div>
+  <a class="btn btn-plain" href="/admin/logout">{{ icon("logout", 18) }} Выйти</a>
+</header>
+
+<div class="stats">
+  <div class="card stat">
+    <span class="stat__icon">{{ icon("users", 20) }}</span>
+    <span class="stat__label">Пользователи</span>
+    <span class="stat__value num">{{ stats.users }}</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__icon">{{ icon("film", 20) }}</span>
+    <span class="stat__label">Ролики сегодня / всего</span>
+    <span class="stat__value num">{{ stats.today }}<span class="stat__sub"> / {{ stats.total }}</span></span>
+  </div>
+  <div class="card stat">
+    <span class="stat__icon">{{ icon("ruble", 20) }}</span>
+    <span class="stat__label">Выручка</span>
+    <span class="stat__value num">{{ "{:,}".format(stats.revenue).replace(",", " ") }} ₽</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__icon">{{ icon("send", 20) }}</span>
+    <span class="stat__label">Новые заявки</span>
+    <span class="stat__value num">{{ new_leads }}</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__icon{% if stats.failed %} stat__icon--red{% endif %}">{{ icon("alert", 20) }}</span>
+    <span class="stat__label">Ошибки</span>
+    <span class="stat__value num">{{ stats.failed }}</span>
+  </div>
+</div>
+
+<section class="block">
+  <h2 class="h2">Поиск пользователя</h2>
+  <div class="card search-card">
+    <form method="get" action="/admin" class="search" role="search">
+      <label class="sr-only" for="q">Telegram id пользователя</label>
+      <span class="search__field">{{ icon("search", 18) }}
+        <input class="input" id="q" name="q" value="{{ q }}" placeholder="Telegram id, например 500100200" inputmode="numeric" autocomplete="off">
+      </span>
+      <button class="btn btn-primary" type="submit">Найти</button>
+    </form>
+    {% if q %}
+      {% if found %}
+        <dl class="user-found">
+          <div><dt>Telegram id</dt><dd class="num">{{ found.tg_id }}</dd></div>
+          <div><dt>Бесплатных</dt><dd class="num">{{ found.free_left }}</dd></div>
+          <div><dt>Кредитов</dt><dd class="num">{{ found.credits }}</dd></div>
+          <div><dt>Статус</dt><dd>{% if found.is_banned %}<span class="pill pill-red">Заблокирован</span>{% else %}<span class="pill pill-green">Активен</span>{% endif %}</dd></div>
+          <div><dt>С нами с</dt><dd>{{ found.created_at | ru_datetime(False) }}</dd></div>
+        </dl>
+      {% else %}
+        <p class="search-empty">{{ icon("search", 16) }} Пользователь с id {{ q }} не найден.</p>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+
+<section class="block" id="leads">
+  <div class="block__head">
+    <h2 class="h2">Заявки на замер</h2>
+    <span class="block__meta">{% if new_leads %}новых: {{ new_leads }}{% else %}новых нет{% endif %}</span>
+  </div>
+  <div class="card table-card">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Заявки на замер">
+      <table class="table">
+        <thead>
+          <tr><th class="num">№</th><th>Создана</th><th>Имя</th><th>Телефон</th><th>Про баню</th><th>Источник</th><th>Уведомление</th><th>Статус</th></tr>
+        </thead>
+        <tbody>
+          {% set lead_pill = {"new": "pill-orange", "contacted": "pill-accent", "done": "pill-green", "spam": ""} %}
+          {% set lead_names = {"new": "Новая", "contacted": "Дозвонились", "done": "Сделано", "spam": "Спам"} %}
+          {% for l in leads %}
+            <tr>
+              <td class="num muted">{{ l.id }}</td>
+              <td class="nowrap">{{ l.created_at | ru_datetime }}</td>
+              <td>{{ l.name }}</td>
+              <td class="nowrap"><a href="tel:{{ l.phone | replace(' ', '') | replace('(', '') | replace(')', '') | replace('-', '') }}">{{ l.phone }}</a></td>
+              <td class="muted">{{ l.comment or "" }}</td>
+              <td class="nowrap muted">{{ "сайт" if l.source == "site" else "бот" }}</td>
+              <td class="nowrap">{% if l.notified %}<span class="pill pill-green">доставлено</span>{% else %}<span class="pill" title="{{ l.notify_error or '' }}">не ушло</span>{% endif %}</td>
+              <td class="nowrap">
+                <span class="pill {{ lead_pill[l.status.value] }}">{{ lead_names[l.status.value] }}</span>
+                <form method="post" action="/admin/leads/{{ l.id }}/status" class="lead-status">
+                  <select name="status" aria-label="Статус заявки {{ l.id }}">
+                    {% for code, label in lead_names.items() %}
+                      <option value="{{ code }}"{% if l.status.value == code %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                  <noscript><button class="btn btn-sm" type="submit">ОК</button></noscript>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="8" class="table-empty">Заявок пока нет. Они появятся здесь после отправки формы на /order.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="hint">{{ icon("info", 16) }} Заявки приходят в Telegram, если задан <code>BOT_TOKEN</code> и <code>LEADS_TG_IDS</code> (или <code>ADMIN_TG_IDS</code>). Если не ушли — звоните по номеру из таблицы.</p>
+</section>
+
+<section class="block">
+  <div class="block__head">
+    <h2 class="h2">Последние 50 задач</h2>
+    <span class="block__meta">Время московское</span>
+  </div>
+  <div class="card table-card">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Последние задачи">
+      <table class="table">
+        <thead>
+          <tr><th class="num">№</th><th>Создана</th><th>Пользователь</th><th>Шаблон</th><th>Формат</th><th>Вид</th><th>Статус</th><th>Списано</th><th>Ошибка</th></tr>
+        </thead>
+        <tbody>
+          {% for j in jobs %}
+            {% set st = j.status.value %}
+            <tr>
+              <td class="num muted">{{ j.id }}</td>
+              <td class="nowrap">{{ j.created_at | ru_datetime }}</td>
+              <td class="num">{{ j.user.tg_id }}</td>
+              <td class="nowrap">{{ template_labels.get(j.template.value, j.template.value) }}</td>
+              <td class="num">{{ j.aspect.value }}</td>
+              <td>{{ provider_labels.get(j.provider, j.provider) }}</td>
+              <td class="nowrap"><span class="pill {{ pill[st] }}">{{ status_labels[st] }}</span>{% if j.refunded %} <span class="pill">Возврат</span>{% endif %}</td>
+              <td class="nowrap muted">{% if j.cost_credits %}{{ j.cost_credits }} кр.{% elif j.cost_free %}{{ j.cost_free }} беспл.{% else %}0{% endif %}</td>
+              <td class="cell-error">{{ j.error or "" }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="9" class="table-empty">Задач пока нет.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="hint">{{ icon("info", 16) }} Начислить кредиты, забанить: команды <code>/grant</code>, <code>/ban</code>, <code>/unban</code> в боте.</p>
+</section>
+<script nonce="{{ csp_nonce }}">
+  // Раньше смену статуса заявки отправлял onchange="this.form.submit()" прямо в разметке.
+  // Встроенные обработчики политика безопасности содержимого запрещает, поэтому вешаем
+  // слушатель кодом — так же работает, а чужую вставку в разметку браузер не выполнит.
+  document.querySelectorAll("form.lead-status select").forEach(function (select) {
+    select.addEventListener("change", function () { select.form.submit(); });
+  });
+</script>
+{% endblock %}

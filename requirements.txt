@@ -1,0 +1,19 @@
+# Основные зависимости (версии закреплены, чтобы у всех работало одинаково)
+aiogram==3.34.0
+# прокси для Telegram (BOT_PROXY): без него aiogram не ходит через прокси
+aiohttp-socks==0.12.0
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+jinja2==3.1.6
+sqlalchemy[asyncio]==2.1.9
+greenlet==3.5.6
+aiosqlite==0.22.1
+# asyncpg нужен только для режима Postgres: pip install asyncpg==0.32.0
+asyncpg==0.32.0
+pydantic-settings==2.16.3
+httpx==0.28.1
+pillow==13.0.0
+itsdangerous==2.2.0
+pyotp==2.12.5  # код из приложения-аутентификатора для входа в админку
+anthropic==2.14.0
+python-multipart==0.0.34

@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_crumbs.html" import breadcrumbs, breadcrumbs_jsonld %}
+{% block title %}Калькулятор стоимости отделки бани — {{ settings.SITE_NAME }}{% endblock %}
+{% block description %}Предварительный расчёт работ по внутренней отделке бани по прайсу: каждая строка с номером позиции. Материалы считаются отдельно, итог — после замера.{% endblock %}
+{% block jsonld %}{{ breadcrumbs_jsonld(crumbs_list, settings.site_url) }}{% endblock %}
+{% block content %}
+{{ breadcrumbs(crumbs_list) }}
+<header class="page-head">
+  <p class="eyebrow">Калькулятор</p>
+  <h1 class="h1">Сколько стоит отделка бани</h1>
+  <p class="lead">Укажите размеры помещений и отметьте работы — увидите предварительную сумму по прайсу.
+    Каждая строка с номером позиции прайса, чтобы было видно, из чего сложилась цена.</p>
+</header>
+
+<form method="get" action="/calculator" class="calc" data-calc>
+  <input type="hidden" name="calc" value="1">
+  <div class="calc-grid">
+    <div class="calc-form">
+
+      <fieldset class="calc-block">
+        <legend>Размеры помещений</legend>
+        <p class="calc-block__hint">Длина и ширина — в метрах. Из них считаются пол, потолок и стены.
+          Ноль в размерах — помещение не считаем.</p>
+        {% for key, title, default in rooms %}
+          <div class="calc-room">
+            <span class="calc-room__name">{{ title }}</span>
+            <label class="calc-field">
+              <span>Длина, м</span>
+              <input class="input" type="number" name="{{ key }}_len" min="0" max="30" step="0.1"
+                     inputmode="decimal" value="{{ form[key ~ '_len'] }}">
+            </label>
+            <label class="calc-field">
+              <span>Ширина, м</span>
+              <input class="input" type="number" name="{{ key }}_wid" min="0" max="30" step="0.1"
+                     inputmode="decimal" value="{{ form[key ~ '_wid'] }}">
+            </label>
+            <label class="calc-field">
+              <span>Высота, м</span>
+              <input class="input" type="number" name="{{ key }}_hgt" min="0" max="5" step="0.1"
+                     inputmode="decimal" value="{{ form[key ~ '_hgt'] }}">
+            </label>
+          </div>
+        {% endfor %}
+      </fieldset>
+
+      <fieldset class="calc-block">
+        <legend>Объёмы, которые не выводятся из размеров</legend>
+        <div class="calc-manual">
+          <label class="calc-field">
+            <span>Площадь полков, м²</span>
+            <input class="input" type="number" name="shelves" min="0" max="60" step="0.5"
+                   inputmode="decimal" value="{{ form.shelves }}">
+          </label>
+          <label class="calc-field">
+            <span>Огнеупорный экран, м²</span>
+            <input class="input" type="number" name="screen" min="0" max="40" step="0.5"
+                   inputmode="decimal" value="{{ form.screen }}">
+          </label>
+          <label class="calc-field">
+            <span>Облицовка печного угла камнем, м²</span>
+            <input class="input" type="number" name="stone" min="0" max="60" step="0.5"
+                   inputmode="decimal" value="{{ form.stone }}">
+          </label>
+          <label class="calc-field">
+            <span>Зон освещения</span>
+            <input class="input" type="number" name="zones" min="0" max="40" step="1"
+                   inputmode="numeric" value="{{ form.zones }}">
+          </label>
+        </div>
+      </fieldset>
+
+      {% for g in groups %}
+        <fieldset class="calc-block">
+          <legend>{{ g.group }}</legend>
+          <div class="calc-works">
+            {% for w in g["items"] %}
+              <label class="calc-work">
+                <input type="checkbox" name="w_{{ w.key }}" value="1"{% if w.checked %} checked{% endif %}>
+                <span class="calc-work__body">
+                  <span class="calc-work__title">{{ w.title }}</span>
+                  <span class="calc-work__meta">прайс, поз. {{ w.pos }} &middot; {{ w.price }} ₽ за {{ w.unit }}
+                    {%- if w.manual and w.hint %} &middot; {{ w.hint }}{% endif %}</span>
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% endfor %}
+
+      <noscript><button class="btn fill" type="submit">Рассчитать</button></noscript>
+    </div>
+
+    <aside class="calc-result" aria-live="polite">
+      <div class="calc-result__card">
+        <p class="calc-result__label">Предварительно по прайсу</p>
+        <p class="calc-result__sum"><span class="num">{{ "{:,}".format(result.total).replace(",", " ") }}</span> ₽</p>
+        <p class="calc-result__note">Работы без материалов. Итоговая смета — после замера.</p>
+
+        {% if result.lines %}
+          <ul class="calc-lines">
+            {% for line in result.lines %}
+              <li>
+                <span class="calc-lines__name">{{ line.title }}<span class="calc-lines__pos">поз. {{ line.pos }}</span></span>
+                <span class="calc-lines__qty">{{ line.qty_text }} {{ line.unit }} × {{ line.price_text }} ₽</span>
+                <span class="calc-lines__sum num">{{ "{:,}".format(line.sum).replace(",", " ") }} ₽</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="calc-result__empty">Отметьте работы слева — здесь появится расчёт.</p>
+        {% endif %}
+
+        <div class="calc-result__acts">
+          <a class="btn fill" href="/order">Записаться на замер</a>
+          <a class="btn" href="tel:{{ settings.phone_href }}" data-goal="call">{{ icon("person", 18) }} Позвонить</a>
+        </div>
+        <p class="calc-result__legal">
+          Расчёт справочный: он не заменяет смету. Число и состав этапов определяются индивидуально
+          (договор, п. 4.1), итоговая стоимость — после замера и сметы. Материалы считаются отдельно.
+        </p>
+      </div>
+    </aside>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+  // Пересчитываем без перезагрузки: подменяем только блок с результатом, чтобы
+  // не терять фокус в полях. Без JS работает кнопка «Рассчитать» в <noscript>.
+  (function () {
+    var form = document.querySelector("[data-calc]");
+    if (!form || !window.fetch) return;
+    var target = document.querySelector(".calc-result");
+    var timer = null;
+    var controller = null;
+
+    function refresh() {
+      var url = form.action + "?" + new URLSearchParams(new FormData(form)).toString();
+      if (controller) controller.abort();
+      controller = new AbortController();
+      fetch(url, { signal: controller.signal, headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) { return r.text(); })
+        .then(function (html) {
+          var doc = new DOMParser().parseFromString(html, "text/html");
+          var fresh = doc.querySelector(".calc-result");
+          if (fresh && target) { target.replaceWith(fresh); target = fresh; }
+          history.replaceState(null, "", url);
+        })
+        .catch(function () { /* отмена предыдущего запроса — это нормально */ });
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 350);
+    }
+    form.addEventListener("input", schedule);
+    form.addEventListener("change", schedule);
+    // Enter в поле не должен перезагружать страницу
+    form.addEventListener("submit", function (e) { e.preventDefault(); schedule(); });
+  })();
+</script>
+{% endblock %}

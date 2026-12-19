@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_crumbs.html" import breadcrumbs, breadcrumbs_jsonld %}
+{% block title %}Политика конфиденциальности — {{ settings.SITE_NAME }}{% endblock %}
+{% block description %}Какие данные собирает сайт, зачем они нужны, кому не передаются и как их удалить. Обработка по 152-ФЗ.{% endblock %}
+{% block jsonld %}{{ breadcrumbs_jsonld(crumbs_list, settings.site_url) }}{% endblock %}
+{% block content %}
+{{ breadcrumbs(crumbs_list) }}
+<div class="prose-page">
+  <header class="page-head page-head--center">
+    <span class="page-head__icon">{{ icon("shield", 28) }}</span>
+    <h1 class="h1">Политика конфиденциальности</h1>
+    <p class="lead">Коротко и без мелкого шрифта: что мы знаем о вас, зачем, кому не передаём и как это удалить.</p>
+  </header>
+
+  <h2 class="h3">1. Кто обрабатывает данные</h2>
+  <p>{{ settings.SITE_NAME }}, {{ settings.SITE_CITY }}. Контакт по вопросам обработки персональных данных:
+    телефон <a href="tel:{{ settings.phone_href }}">{{ settings.SITE_PHONE }}</a>.</p>
+
+  <h2 class="h3">2. Какие данные мы собираем</h2>
+  <ul class="list-group">
+    <li><span class="list-group__icon">{{ icon("person", 20) }}</span>
+      <div><b>Имя и телефон из заявки</b><p>Только чтобы перезвонить и договориться о замере. Появились из формы
+        на странице заявки или из переписки с ботом.</p></div></li>
+    <li><span class="list-group__icon">{{ icon("send", 20) }}</span>
+      <div><b>Telegram id и имя</b><p>Если вы писали боту — чтобы обращаться к вам и прислать ответ. На сайте имя не показывается.</p></div></li>
+    <li><span class="list-group__icon">{{ icon("film", 20) }}</span>
+      <div><b>Ролики и фото из бота</b><p>Если вы собирали ролик: файлы храним {{ settings.MEDIA_TTL_DAYS }} дней, исходные фото удаляем сразу после монтажа вместе с метаданными.</p></div></li>
+    <li><span class="list-group__icon">{{ icon("card", 20) }}</span>
+      <div><b>Оплаты</b><p>Записи об оплатах храним для учёта, без имён.</p></div></li>
+    <li><span class="list-group__icon">{{ icon("search", 20) }}</span>
+      <div><b>Статистика посещений</b><p>Обезличенные данные об открытых страницах. Ставятся только если на сайте включена
+        аналитика. Имя и телефон в статистику не попадают.</p></div></li>
+  </ul>
+
+  <h2 class="h3">3. Зачем</h2>
+  <p>Обработка ведётся по Федеральному закону от 27.07.2006 № 152-ФЗ «О персональных данных» и только для целей,
+    названных выше: связаться по заявке, выполнить работы по договору, ответить в боте, вести учёт оплат.
+    Для других целей данные не используются.</p>
+
+  <h2 class="h3">4. Кому передаём</h2>
+  <p>Никому. Имя и телефон из заявки видит только мастер. Описание фото для подписи может уходить во внешний
+    ИИ-сервис, если он подключён, — без имени, телефона и контактов.</p>
+
+  <h2 class="h3">5. Сколько храним</h2>
+  <p>Заявку — пока она нужна для связи по работам. Ролики из бота — {{ settings.MEDIA_TTL_DAYS }} дней.
+    Записи об оплатах — в сроки, установленные законом для учёта.</p>
+
+  <h2 class="h3">6. Как удалить</h2>
+  <div class="card callout">
+    <span class="callout__icon">{{ icon("trash", 22) }}</span>
+    <div><b>Удалить свои данные</b><p>Напишите боту команду <code>/delete_me</code> — удалим ролики, фото и имя.
+      Заявку с сайта удалим по звонку: <a href="tel:{{ settings.phone_href }}">{{ settings.SITE_PHONE }}</a>.
+      Право отозвать согласие есть в любой момент.</p></div>
+  </div>
+
+  <h2 class="h3">7. Cookies</h2>
+  <p>Сайт ставит cookie только для входа в личный кабинет по ссылке из бота и, если включена аналитика, —
+    для подсчёта посещений. Рекламных cookie нет.</p>
+
+  <p class="form-note" style="margin-top:28px">Обновлено {{ site_updated }}.</p>
+</div>
+{% endblock %}

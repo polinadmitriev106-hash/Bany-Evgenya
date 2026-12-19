@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_crumbs.html" import breadcrumbs, breadcrumbs_jsonld %}
+{% block title %}Заявка отправлена — {{ settings.SITE_NAME }}{% endblock %}
+{% block description %}Заявка на замер отправлена. Перезвоним в рабочее время.{% endblock %}
+{% block head %}<meta name="robots" content="noindex, follow">{% endblock %}
+{% block jsonld %}{{ breadcrumbs_jsonld(crumbs_list, settings.site_url) }}{% endblock %}
+{% block content %}
+{{ breadcrumbs(crumbs_list) }}
+<div class="thanks">
+  <span class="thanks__icon">{{ icon("check-circle", 44) }}</span>
+  <h1 class="h1">Заявка отправлена</h1>
+  <p class="lead" style="margin-inline:auto">Спасибо! Мы получили вашу заявку{{ (" на номер " ~ phone) if phone else "" }} и перезвоним в рабочее время, с 9:00 до 19:00.</p>
+
+  <ol class="thanks__steps">
+    <li>Перезвоним и уточним размеры помещений и материал стен.</li>
+    <li>Договоримся о выезде на замер и осмотрим объект.</li>
+    <li>Пришлём смету с ценами по позициям прайса и согласуем материалы.</li>
+  </ol>
+
+  <div class="thanks__acts">
+    <a class="btn fill" href="/">{{ icon("arrow-right", 18) }} На главную</a>
+    <a class="btn" href="/#work">Смотреть работы</a>
+    <a class="btn" href="tel:{{ settings.phone_href }}" data-goal="call">{{ icon("person", 18) }} Позвонить</a>
+  </div>
+</div>
+{% endblock %}

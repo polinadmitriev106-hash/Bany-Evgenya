@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Страница не найдена — {{ settings.SITE_NAME }}{% endblock %}
+{% block description %}Такой страницы нет. Перейдите на главную, посмотрите работы или оставьте заявку на замер.{% endblock %}
+{% block head %}<meta name="robots" content="noindex, follow">{% endblock %}
+{% block content %}
+<div class="nf">
+  <p class="nf__code">404</p>
+  <h1 class="h1">Такой страницы нет</h1>
+  <p class="lead" style="margin-inline:auto">Возможно, ссылка устарела или в адресе опечатка. Вот куда можно пойти:</p>
+  <div class="nf__links">
+    <a class="btn fill" href="/">На главную</a>
+    <a class="btn" href="/#work">Работы</a>
+    <a class="btn" href="/#cases">Кейсы</a>
+    <a class="btn" href="/order">Оставить заявку</a>
+  </div>
+  <p class="nf__phone muted">Или позвоните: <a href="tel:{{ settings.phone_href }}">{{ settings.SITE_PHONE }}</a></p>
+</div>
+{% endblock %}

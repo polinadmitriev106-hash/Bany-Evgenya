@@ -1,0 +1,57 @@
+{% from "_icons.html" import icon %}
+{# Пока ролик монтируется, фрагмент сам себя обновляет раз в 2 секунды. Готовый приходит без hx-trigger. #}
+{% set ratio = job.aspect | replace(":", "/") %}
+{% set active = job.status in ("queued", "processing") %}
+<div id="demo-status" class="job-grid{% if job.aspect == '16:9' %} job-grid--wide{% endif %}"{% if active %} hx-get="/demo/{{ job.id }}/status" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  <div class="stage">
+    {% if job.status == "done" %}
+      <video class="frame demo-video" style="--r: {{ ratio }}" src="/demo/{{ job.id }}/video.mp4" controls playsinline preload="metadata"></video>
+    {% elif active %}
+      <div class="frame render" style="--r: {{ ratio }}" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="render__title">{% if job.status == "queued" %}В очереди{% else %}Монтирую ролик{% endif %}</p>
+        <p class="render__text">Обычно это 20–60 секунд. Страница обновится сама.</p>
+        <span class="render__bar" aria-hidden="true"></span>
+      </div>
+    {% else %}
+      <div class="frame render render--failed" style="--r: {{ ratio }}" role="alert">
+        <span class="render__icon">{{ icon("alert", 28) }}</span>
+        <p class="render__title">Не получилось</p>
+        <p class="render__text">{{ job.error or "Не получилось собрать ролик." }}</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <aside class="card job-side">
+    <div class="job-side__head">
+      <span class="job-side__label">Статус</span>
+      {% if job.status == "done" %}<span class="pill pill-green">{{ icon("check", 14) }} Готово</span>
+      {% elif job.status == "queued" %}<span class="pill pill-orange">В очереди</span>
+      {% elif job.status == "processing" %}<span class="pill pill-orange"><span class="dot"></span> Монтируется</span>
+      {% else %}<span class="pill pill-red">Ошибка</span>{% endif %}
+    </div>
+
+    {% set s2 = "done" if job.status == "done" else ("failed" if not active else "active") %}
+    <ol class="progress">
+      <li class="is-done"><span class="progress__mark">{{ icon("check", 14) }}</span><span>Фото загружены и очищены от геометок</span></li>
+      <li class="is-{{ s2 }}"><span class="progress__mark">{% if s2 == "done" %}{{ icon("check", 14) }}{% elif s2 == "failed" %}{{ icon("alert", 14) }}{% endif %}</span>
+        <span>{% if job.status == "queued" %}Ждёт своей очереди на монтаж{% else %}Монтаж: зум, переходы, подпись{% endif %}</span></li>
+      <li class="is-{{ 'done' if job.status == 'done' else 'todo' }}"><span class="progress__mark">{% if job.status == "done" %}{{ icon("check", 14) }}{% endif %}</span><span>Ролик готов к скачиванию</span></li>
+    </ol>
+
+    <dl class="meta">
+      <div><dt>Шаблон</dt><dd>{{ template_labels.get(job.template, job.template) }}</dd></div>
+      <div><dt>Формат</dt><dd>{{ aspect_labels.get(job.aspect, job.aspect) }}, <span class="num">{{ job.aspect }}</span></dd></div>
+      <div><dt>Водяной знак</dt><dd>{{ "Есть" if settings.WATERMARK_TEXT else "Нет" }}</dd></div>
+    </dl>
+
+    <div class="job-side__actions">
+      {% if job.status == "done" %}
+        <a class="btn btn-primary btn-block" href="/demo/{{ job.id }}/video.mp4" download>{{ icon("download", 18) }} Скачать mp4</a>
+      {% endif %}
+      <a class="btn {% if job.status == 'failed' %}btn-primary{% else %}btn-secondary{% endif %} btn-block" href="/demo">{% if job.status == "failed" %}Попробовать снова{% else %}Собрать ещё один{% endif %}</a>
+    </div>
+    <p class="job-side__note">{{ icon("trash", 16) }} Фото и ролик удалятся через {{ settings.DEMO_TTL_MINUTES }} мин.</p>
+    <noscript><p class="job-side__note"><a href="/demo/{{ job.id }}">Обновить страницу</a></p></noscript>
+  </aside>
+</div>

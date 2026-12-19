@@ -1,0 +1,30 @@
+# Запуск: docker compose up --build
+# С PostgreSQL: docker compose --profile postgres up --build
+#   и в .env: DATABASE_URL=postgresql+asyncpg://app:app@db:5432/app
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      WEB_HOST: 0.0.0.0
+      WEB_PORT: "8000"
+    ports:
+      - "127.0.0.1:8000:8000"   # только с этого компьютера; наружу через nginx/Caddy с HTTPS
+    volumes:
+      - appdata:/app/data   # база SQLite и ролики переживут перезапуск
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  appdata:
+  pgdata:

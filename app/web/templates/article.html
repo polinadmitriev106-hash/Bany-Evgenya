@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_crumbs.html" import breadcrumbs, breadcrumbs_jsonld %}
+{% block title %}{{ article.seo_title }} — {{ settings.SITE_NAME }}{% endblock %}
+{% block description %}{{ article.description }}{% endblock %}
+{% block jsonld %}
+{{ breadcrumbs_jsonld(crumbs_list, settings.site_url) }}
+{% if article.get("kind") != "area" %}
+<script type="application/ld+json" nonce="{{ csp_nonce }}">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ article.title | tojson }},
+  "description": {{ article.description | tojson }},
+  "inLanguage": "ru-RU",
+  "image": {{ (settings.site_url ~ "/static/works/" ~ article.photo) | tojson }},
+  "author": {"@id": "{{ settings.site_url }}/#business"},
+  "publisher": {"@id": "{{ settings.site_url }}/#business"},
+  "mainEntityOfPage": {"@type": "WebPage", "@id": {{ page_url | tojson }}}
+}
+</script>
+{% endif %}
+{% endblock %}
+{% block content %}
+{{ breadcrumbs(crumbs_list) }}
+<article class="prose-page">
+  <header class="page-head">
+    <p class="eyebrow">{% if article.get("kind") == "area" %}География работ{% else %}Статьи{% endif %}</p>
+    <h1 class="h1">{{ article.title }}</h1>
+    <p class="lead">{{ article.lead }}</p>
+  </header>
+
+  <figure class="article-media">
+    <img src="/static/works/{{ article.photo }}" alt="{{ article.photo_alt }}" loading="lazy">
+  </figure>
+
+  {% for s in article.sections %}
+    <h2 class="h3">{{ s.heading }}</h2>
+    {% for p in s.paragraphs %}<p>{{ p }}</p>{% endfor %}
+    {% if s.bullets %}
+      <ul class="list-group">
+        {% for b in s.bullets %}
+        <li>
+          <span class="list-group__icon">{{ icon("check-circle", 20) }}</span>
+          <div><p>{{ b }}</p></div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endfor %}
+
+  <div class="card callout">
+    <span class="callout__icon">{{ icon("ruble", 22) }}</span>
+    <div>
+      <b>Посчитать по своей бане</b>
+      <p>Цены в статьях — из прайса и только за работы: материалы считаются отдельно.
+        Стоимость по вашим размерам — в <a href="/calculator">калькуляторе</a>,
+        бесплатный замер в Екатеринбурге — на странице <a href="/order">заявки</a>.</p>
+    </div>
+  </div>
+
+  {% if related %}
+    <h2 class="h3">Читайте также</h2>
+    <ul class="list-group">
+      {% for a in related %}
+      <li>
+        <span class="list-group__icon">{{ icon("search", 20) }}</span>
+        <div>
+          <b><a href="/articles/{{ a.slug }}">{{ a.title }}</a></b>
+          <p>{{ a.description }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <h2 class="h3">Источники</h2>
+  <p class="form-note">Регламент выполнения работ по внутренней отделке бань; прайс-лист (единый);
+    договор бытового подряда. Ссылки на пункты и позиции стоят прямо в тексте.
+    Обновлено {{ site_updated }}.</p>
+</article>
+{% endblock %}

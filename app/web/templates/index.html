@@ -1,0 +1,438 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ settings.SITE_NAME }} — внутренняя отделка бань и парных под ключ{% endblock %}
+{% block description %}Внутренняя отделка бань и парных под ключ: полы, стены, потолок, печной угол, полки. Работа по договору, оплата по этапам, гарантия 12 месяцев. Телефон {{ settings.SITE_PHONE }}.{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block jsonld %}
+<script type="application/ld+json" nonce="{{ csp_nonce }}">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HomeAndConstructionBusiness",
+      "@id": "{{ settings.site_url }}/#business",
+      "name": {{ settings.SITE_NAME | tojson }},
+      "url": {{ settings.site_url | tojson }},
+      "telephone": {{ settings.phone_href | tojson }},
+      "image": {{ (settings.site_url ~ "/static/works/hero.jpg") | tojson }},
+      "description": "Внутренняя отделка бань и парных под ключ: полы, стены, потолок, печной угол и полки. Работы по договору бытового подряда.",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Верхняя Пышма",
+        "addressRegion": "Свердловская область",
+        "addressCountry": "RU"
+      },
+      "areaServed": [
+        {"@type": "City", "name": "Екатеринбург"},
+        {"@type": "AdministrativeArea", "name": "Свердловская область"}
+      ],
+      "openingHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        "opens": "09:00",
+        "closes": "19:00"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "{{ settings.site_url }}/#website",
+      "url": {{ settings.site_url | tojson }},
+      "name": {{ settings.SITE_NAME | tojson }},
+      "inLanguage": "ru-RU",
+      "publisher": {"@id": "{{ settings.site_url }}/#business"}
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "{{ settings.site_url }}/#faq",
+      "mainEntity": [
+        {%- for q, a in faq %}
+        {
+          "@type": "Question",
+          "name": {{ q | tojson }},
+          "acceptedAnswer": {"@type": "Answer", "text": {{ a | tojson }}}
+        }{% if not loop.last %},{% endif %}
+        {%- endfor %}
+      ]
+    }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block main %}
+
+{# ---------------------------------------------------------------- первый экран #}
+<section class="hero">
+  <img class="hero__bg" src="/static/works/hero.jpg" alt="Парная после отделки: полки, подсветка, окно" width="1200" height="960">
+  <span class="hero__veil" aria-hidden="true"></span>
+  <div class="wrap hero__inner">
+    <div class="hero__copy">
+      <h1>Внутренняя отделка бань и парных</h1>
+      <p class="lead">Натуральные материалы, работа по договору, гарантия 12 месяцев.
+        Одна бригада от замера до акта приёмки.</p>
+      <div class="acts">
+        <a class="btn fill btn-lg" href="/calculator">{{ icon("ruble", 18) }} Рассчитать стоимость</a>
+        <a class="btn-round" href="#work">
+          <span class="btn-round__circle">{{ icon("play", 18) }}</span>
+          <span>Посмотреть наши работы</span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="hero__trust">
+    <div class="wrap">
+      <div>{{ icon("leaf", 26) }}<span><b>Натуральные материалы</b><span>Липа, абаш, ольха — по регламенту</span></span></div>
+      <div>{{ icon("shield", 26) }}<span><b>Гарантия 12 месяцев</b><span>С даты акта последнего этапа</span></span></div>
+      <div>{{ icon("location", 26) }}<span><b>Екатеринбург и область</b><span>По городу замер бесплатно, по области — от 2 000 ₽</span></span></div>
+    </div>
+  </div>
+</section>
+
+{# ---------------------------------------------------------------- услуги #}
+<section id="services">
+  <div class="wrap services">
+    <div>
+      <p class="eyebrow">Наши услуги</p>
+      <h2>Комплексный подход к&nbsp;отделке парных</h2>
+      <p class="mute" style="max-width:34em">Внутренняя отделка под ключ: полы, стены, потолок, печной угол и полки.
+        Состав работ и число этапов фиксируем в смете после замера — можно взять всё или только часть.</p>
+      <a class="btn" href="#stages">Как идёт работа</a>
+    </div>
+    <div class="service-cards">
+      {% for s in services %}
+        <figure class="service-card">
+          <img src="/static/works/{{ s.photo }}" alt="{{ s.alt }}" width="600" height="840" loading="lazy">
+          <figcaption>{{ s.title }}</figcaption>
+        </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ---------------------------------------------------------------- преимущества #}
+<section class="section--wood" id="advantages">
+  <div class="wrap advantages">
+    <div>
+      <h2>Почему выбирают нас</h2>
+      <div class="advantages__grid" style="margin-top:30px">
+        {% for a in advantages %}
+          <div class="advantage">
+            <span class="advantage__icon">{{ icon(a.icon, 24) }}</span>
+            <b>{{ a.title }}</b>
+            <p>{{ a.text }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    <figure class="advantages__card">
+      <img src="/static/works/{{ advantage_photo.photo }}" alt="{{ advantage_photo.alt }}" width="600" height="750" loading="lazy">
+      <figcaption>{{ advantage_photo.caption }}</figcaption>
+    </figure>
+  </div>
+</section>
+
+{# ---------------------------------------------------------------- работы #}
+<section id="work">
+  <div class="wrap">
+    <div class="works-head">
+      <div>
+        <h2>Наши работы</h2>
+        <p class="mute" style="margin:0">Примеры выполненных проектов</p>
+      </div>
+      <a class="btn" href="#gallery">Смотреть все работы</a>
+    </div>
+    <div class="works-grid">
+      {% for photo in featured_works %}
+        <img src="/static/works/{{ photo }}" alt="Работа бригады: парная после отделки" loading="lazy" width="900" height="675">
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ---------------------------------------------------------------- галерея #}
+<section class="section--alt" id="gallery">
+  <div class="wrap">
+    <h2>Все работы</h2>
+    <p class="mute" style="max-width:36em;margin:0">Парные, печные углы и авторский декор: подсветка, спилы, каменная и соляная облицовка.</p>
+    <div class="gal">
+      {% for title, alt in works %}
+        <button type="button" data-i="{{ loop.index0 }}" aria-label="Открыть фото: {{ title }}">
+          <img loading="lazy" src="/static/works/work-{{ '%02d' % loop.index }}.jpg" alt="{{ alt }}" width="900" height="1200">
+          <span>{{ title }}</span>
+        </button>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ---------------------------------------------------------------- этапы #}
+<section id="stages">
+  <div class="wrap">
+    <h2>Этапы — под вашу баню</h2>
+    <p class="mute" style="max-width:38em;margin:0">Состав, число и сроки этапов фиксируем в смете после замера: можно взять всё под ключ или только часть. Каждый этап вы принимаете отдельно и оплачиваете после приёмки.</p>
+    <div class="stages">
+      <div><b>01</b><h3 class="h3">Полы под ключ</h3><p>Лаги, утепление, гидроизоляция, черновой и чистовой пол, слив, трап, обработка.</p></div>
+      <div><b>02</b><h3 class="h3">Черновая отделка</h3><p>Утепление стен и потолка, пароизоляция фольгой, обрешётка, вентиляционный зазор.</p></div>
+      <div><b>03</b><h3 class="h3">Чистовая отделка</h3><p>Обшивка вагонкой или доской, плинтусы и уголки, огнезащитный экран и облицовка печного угла.</p></div>
+      <div><b>04</b><h3 class="h3">Печь и полки</h3><p>Установка печи, дымоход с проходным узлом, сборка полков, пропитка.</p></div>
+    </div>
+
+    <div class="estimate" data-estimate>
+      <div class="estimate__copy">
+        <p class="eyebrow">Стоимость</p>
+        <h2 class="h3">Примерная стоимость вашей бани</h2>
+        <p>Укажите размеры парной — увидите предварительную сумму по прайсу. Дальше можно открыть
+          полный расчёт: там выбираются отдельные работы, и каждая строка идёт с номером позиции прайса.</p>
+      </div>
+      <div class="estimate__panel">
+        <div class="estimate__fields">
+          <label class="calc-field"><span>Длина, м</span>
+            <input class="input" type="number" name="p_len" min="0" max="30" step="0.1" inputmode="decimal" value="2.5" data-estimate-input></label>
+          <label class="calc-field"><span>Ширина, м</span>
+            <input class="input" type="number" name="p_wid" min="0" max="30" step="0.1" inputmode="decimal" value="2.0" data-estimate-input></label>
+          <label class="calc-field"><span>Высота, м</span>
+            <input class="input" type="number" name="p_hgt" min="0" max="5" step="0.1" inputmode="decimal" value="2.2" data-estimate-input></label>
+          <label class="calc-field"><span>Полки, м²</span>
+            <input class="input" type="number" name="shelves" min="0" max="60" step="0.5" inputmode="decimal" value="6" data-estimate-input></label>
+        </div>
+        <div class="estimate__out">
+          <span class="estimate__label">Предварительно</span>
+          <span class="estimate__sum"><span class="num" data-estimate-sum>187 032</span> ₽</span>
+          <span class="estimate__note">работы без материалов</span>
+        </div>
+        <div class="estimate__acts">
+          <a class="btn fill" href="/calculator">Полный расчёт</a>
+          <a class="btn" href="/order">Оставить заявку</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ---------------------------------------------------------------- материалы #}
+<section class="section--alt" id="terms">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">Материалы и документы</p>
+      <h2>Спокойно по документам</h2>
+      <p class="mute">Правила прописаны в договоре и регламенте работ. Вы знаете, что будет и когда.</p>
+    </div>
+    <ul class="list">
+      <li><b>Смета и этапы — под ваш объект</b><span class="mute">Число этапов, их состав и сроки определяются индивидуально по результатам замера и фиксируются в смете. Можно взять и часть работ.</span></li>
+      <li><b>Гарантия 12 месяцев</b><span class="mute">С даты подписания акта последнего этапа. Права, данные законом, гарантийным сроком не ограничиваются.</span></li>
+      <li><b>Оплата по этапам</b><span class="mute">В течение трёх рабочих дней после подписания акта приёмки этапа. Можно отказаться от договора в любое время, оплатив фактически сделанное.</span></li>
+      <li><b>Фотоотчёты и акты скрытых работ</b><span class="mute">Утепление, пароизоляция и проводка фиксируются до закрытия стен. Вас приглашают на осмотр.</span></li>
+      <li><b>Пожарная безопасность</b><span class="mute">Отступы и защита у печи — по паспорту изготовителя и нормам.</span></li>
+      <li><b>Материалы для парной</b><span class="mute">Липа, абаш, ольха, осина; кедр по согласованию. Без пластика, ДСП и смолистых хвойных пород.</span></li>
+    </ul>
+  </div>
+</section>
+
+{# ---------------------------------------------------------------- кейсы #}
+<section id="cases">
+  <div class="wrap">
+    <h2>Кейсы</h2>
+    <p class="mute" style="max-width:38em;margin:0">Что сделано на конкретных объектах. Фото — с наших работ.</p>
+    <div class="cases">
+      {% for c in cases %}
+        <article class="case">
+          <figure class="case__media">
+            <img loading="lazy" src="/static/works/{{ c.photo }}" alt="{{ c.alt }}" width="900" height="1200">
+          </figure>
+          <div class="case__body">
+            <h3 class="h3">{{ c.title }}</h3>
+            <p>{{ c.lead }}</p>
+            <ul class="case__done">
+              {% for item in c.done %}<li>{{ icon("check", 15) }} {{ item }}</li>{% endfor %}
+            </ul>
+            {% if c.more %}
+              <div class="case__more">
+                {% for photo in c.more %}
+                  <img loading="lazy" src="/static/works/{{ photo }}" alt="Ещё фото с этого объекта" width="300" height="300">
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    <p class="mute" style="margin-top:24px;font-size:14px">Площадь и стоимость по объектам не публикуем: итог зависит от размеров помещений и состава работ. Смета — после замера.</p>
+  </div>
+</section>
+
+{# ---------------------------------------------------------------- как работаем #}
+<section class="section--alt" id="how">
+  <div class="wrap">
+    <h2>Как мы работаем</h2>
+    <div class="steps">
+      <div><b>Заявка</b>Консультация и предварительная оценка.</div>
+      <div><b>Замер</b>Выезд, лист замера, фото объекта.</div>
+      <div><b>ТЗ и смета</b>Согласуем породы дерева и материалы письменно.</div>
+      <div><b>Работы</b>По графику, с фотоотчётами после каждого этапа.</div>
+      <div><b>Приёмка</b>Акт, инструктаж по первой протопке, документы на материалы.</div>
+    </div>
+  </div>
+</section>
+
+{% if reviews %}
+<section id="reviews">
+  <div class="wrap">
+    <h2>Отзывы</h2>
+    <div class="reviews" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:30px">
+      {% for r in reviews %}
+        <figure class="card" style="margin:0;padding:24px;display:grid;gap:14px">
+          <blockquote style="margin:0;font-size:15.5px;line-height:1.65">{{ r.text }}</blockquote>
+          <figcaption style="display:grid;gap:2px;font-size:14px">
+            <b>{{ r.name }}</b>
+            {% if r.place %}<span class="mute">{{ r.place }}</span>{% endif %}
+            {% if r.object %}<span class="mute">{{ r.object }}</span>{% endif %}
+          </figcaption>
+        </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if team %}
+<section id="team">
+  <div class="wrap">
+    <h2>Кто делает</h2>
+    <div class="team" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:30px">
+      {% for m in team %}
+        <figure style="margin:0">
+          <img loading="lazy" src="/static/team/{{ m.photo }}" alt="{{ m.name }}, {{ m.role }}" width="400" height="400" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px">
+          <figcaption style="display:grid;gap:3px;padding-top:12px;font-size:14px"><b>{{ m.name }}</b><span class="mute">{{ m.role }}</span></figcaption>
+        </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ---------------------------------------------------------------- вопросы и заявка #}
+<section class="section--wood" id="faq">
+  <div class="wrap contact-split">
+    <div>
+      <h2>Частые вопросы</h2>
+      <div class="faq">
+        {% for q, a in faq %}
+          <details class="faq__item">
+            <summary>{{ q }}<span class="faq__sign" aria-hidden="true">{{ icon("plus", 18) }}</span></summary>
+            <p>{{ a }}</p>
+          </details>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="lead-form" id="order">
+      <h3>Рассчитаем стоимость отделки вашей бани</h3>
+      <p>Оставьте заявку — свяжемся и ответим на вопросы</p>
+      <form method="post" action="/order" data-lead-quick>
+        <div class="field">
+          <label class="field__label sr-only" for="lead-name">Ваше имя</label>
+          <input class="input" id="lead-name" name="name" type="text" required maxlength="80" autocomplete="name" placeholder="Ваше имя">
+        </div>
+        <div class="field">
+          <label class="field__label sr-only" for="lead-phone">Телефон</label>
+          <input class="input" id="lead-phone" name="phone" type="tel" required maxlength="25" autocomplete="tel" inputmode="tel" placeholder="Телефон">
+        </div>
+        <div class="field">
+          <label class="field__label sr-only" for="lead-comment">Что за баня</label>
+          <input class="input" id="lead-comment" name="comment" type="text" maxlength="1000" placeholder="Размеры парной, материал стен (необязательно)">
+        </div>
+        <div class="sr-only" aria-hidden="true">
+          <label for="lead-website">Не заполняйте</label>
+          <input id="lead-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <button class="btn fill btn-block" type="submit">Оставить заявку {{ icon("arrow-right", 18) }}</button>
+      </form>
+      <p class="lead-form__note">{{ icon("lock", 15) }} Ваши данные в безопасности — <a href="/privacy">политика</a></p>
+    </aside>
+  </div>
+</section>
+
+{% if bot_username %}
+<section id="bot">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">Бот в Telegram</p>
+      <h2>Спросить, не дожидаясь звонка</h2>
+      <p class="mute">Бот отвечает по прайсу, регламенту и договору: что входит в этап, сколько стоит работа, какие материалы допустимы в парной. Там же можно оставить заявку на замер.</p>
+    </div>
+    <div>
+      <ul class="list">
+        <li><b>Цены с номером позиции прайса</b><span class="mute">53 позиции: демонтаж, пол, потолок, стены, полки, печной угол, вентиляция.</span></li>
+        <li><b>Условия с пунктом договора</b><span class="mute">Гарантия, приёмка, оплата этапов, ответственность сторон.</span></li>
+      </ul>
+      <a class="btn fill" href="https://t.me/{{ bot_username }}" style="margin-top:20px">{{ icon("send", 18) }} Открыть бота</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<dialog id="lb"><img alt=""></dialog>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+  // Просмотр фото: клик по плитке открывает снимок в диалоге.
+  (function () {
+    var lb = document.getElementById("lb");
+    if (!lb || typeof lb.showModal !== "function") return;
+    var img = lb.querySelector("img");
+    document.querySelectorAll(".gal button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = b.querySelector("img");
+        img.src = i.src; img.alt = i.alt;
+        lb.showModal();
+      });
+    });
+    lb.addEventListener("click", function () { lb.close(); });
+  })();
+
+  // Мини-калькулятор на первом экране: считает тот же серверный расчёт, что /calculator.
+  (function () {
+    var box = document.querySelector("[data-estimate]");
+    if (!box || !window.fetch) return;
+    var out = box.querySelector("[data-estimate-sum]");
+    var inputs = box.querySelectorAll("[data-estimate-input]");
+    var timer = null, controller = null;
+
+    function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+
+    function update() {
+      var query = new URLSearchParams();
+      inputs.forEach(function (i) { query.set(i.name, i.value); });
+      if (controller) controller.abort();
+      controller = new AbortController();
+      fetch("/calculator/estimate?" + query.toString(), { signal: controller.signal })
+        .then(function (r) { return r.json(); })
+        .then(function (data) { if (out) out.textContent = fmt(data.total); })
+        .catch(function () { /* отмена предыдущего запроса */ });
+    }
+
+    inputs.forEach(function (i) {
+      i.addEventListener("input", function () {
+        clearTimeout(timer);
+        timer = setTimeout(update, 300);
+      });
+    });
+  })();
+
+  // Быстрая заявка на главной: не отправляем дважды.
+  (function () {
+    var form = document.querySelector("[data-lead-quick]");
+    if (!form) return;
+    form.addEventListener("submit", function () {
+      var b = form.querySelector("button[type=submit]");
+      if (b) { b.disabled = true; b.textContent = "Отправляю…"; }
+    });
+    window.addEventListener("pageshow", function () {
+      var b = form.querySelector("button[type=submit]");
+      if (b) { b.disabled = false; }
+    });
+  })();
+</script>
+{% endblock %}

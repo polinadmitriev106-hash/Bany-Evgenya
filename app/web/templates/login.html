@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Вход в кабинет{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="card auth__card">
+    {% if valid %}
+      <span class="auth__icon">{{ icon("person", 26) }}</span>
+      <h1 class="h2">Вход в кабинет</h1>
+      <p class="auth__text">Ссылка из бота подтверждена. Нажмите, чтобы открыть свои ролики и баланс.</p>
+      <form method="post" action="/login" class="auth__form">
+        <input type="hidden" name="token" value="{{ token }}">
+        <button class="btn btn-primary btn-block" type="submit">Войти</button>
+      </form>
+    {% else %}
+      <span class="auth__icon auth__icon--muted">{{ icon("lock", 26) }}</span>
+      <h1 class="h2">Вход в кабинет</h1>
+      <p class="auth__text">Ссылка устарела или уже использована. Получите новую в боте командой <code>/cabinet</code>.</p>
+      {% if bot_username %}<a class="btn btn-primary btn-block" href="https://t.me/{{ bot_username }}">{{ icon("send", 18) }} Открыть бота</a>{% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

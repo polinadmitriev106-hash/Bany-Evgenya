@@ -1,0 +1,44 @@
+{% from "_icons.html" import icon %}
+{% set pill = {"queued": "pill-orange", "processing": "pill-orange", "done": "pill-green", "failed": "pill-red", "expired": ""} %}
+{# Опрашиваем сервер раз в 5 сек, только пока есть ролики в работе.
+   Когда всё готово, новый фрагмент приходит без hx-trigger, и опрос останавливается. #}
+{% set has_active = jobs | selectattr("status.value", "in", ["queued", "processing"]) | list %}
+<div id="jobs"{% if has_active %} hx-get="/cabinet/jobs" hx-trigger="every 5s" hx-swap="outerHTML"{% endif %}>
+{% if not jobs %}
+  <div class="card empty">
+    <span class="empty__icon">{{ icon("film", 28) }}</span>
+    <p class="empty__title">Роликов пока нет</p>
+    <p class="empty__text">Пришлите фото боту, и готовый ролик появится здесь.</p>
+    {% if bot_username %}<a class="btn btn-primary" href="https://t.me/{{ bot_username }}">{{ icon("send", 18) }} Открыть бота</a>{% endif %}
+  </div>
+{% endif %}
+<div class="jobs">
+  {% for job in jobs %}
+    {% set st = job.status.value %}
+    <article class="card job">
+      <div class="job__media" style="--r: {{ job.aspect.value | replace(':', '/') }}">
+        {% if st == "done" and job.result_path %}
+          {# hx-preserve + стабильный id: при обновлении списка плеер не перезапускается #}
+          <video id="video-{{ job.uuid }}" hx-preserve src="/media/{{ job.uuid }}.mp4" controls preload="metadata" playsinline></video>
+        {% elif st in ("queued", "processing") %}
+          <span class="job__placeholder"><span class="spinner spinner--sm" aria-hidden="true"></span>{{ status_labels[st] }}</span>
+        {% else %}
+          {% set ph_icon = {"failed": "alert", "expired": "trash"}.get(st, "film") %}
+          <span class="job__placeholder">{{ icon(ph_icon, 24) }}{{ "Файл ролика удалён" if st == "expired" else status_labels[st] }}</span>
+        {% endif %}
+      </div>
+      <div class="job__body">
+        <div class="job__row">
+          <h3 class="job__title">{{ template_labels[job.template.value] }}</h3>
+          <span class="pill {{ pill[st] }}">{{ status_labels[st] }}</span>
+        </div>
+        <p class="job__meta">{{ aspect_labels[job.aspect.value] }}, {{ job.aspect.value }} · {{ job.created_at | ru_datetime }}</p>
+        {% if job.caption_title %}<p class="job__caption">«{{ job.caption_title }}»</p>{% endif %}
+        {% if st == "done" and job.result_path %}
+          <a class="btn btn-secondary btn-sm" href="/media/{{ job.uuid }}.mp4" download>{{ icon("download", 16) }} Скачать</a>
+        {% endif %}
+      </div>
+    </article>
+  {% endfor %}
+</div>
+</div>

@@ -1,0 +1,35 @@
+{# Хлебные крошки: видимая полоса и она же в разметке для поисковиков #}
+{% macro breadcrumbs(items) -%}
+<nav class="crumbs" aria-label="Хлебные крошки">
+  <ol>
+    {%- for it in items %}
+    <li>
+      {%- if it.current -%}
+        <span aria-current="page">{{ it.label }}</span>
+      {%- else -%}
+        <a href="{{ it.href }}">{{ it.label }}</a>
+      {%- endif -%}
+    </li>
+    {%- endfor %}
+  </ol>
+</nav>
+{%- endmacro %}
+
+{% macro breadcrumbs_jsonld(items, base_url) -%}
+<script type="application/ld+json" nonce="{{ csp_nonce }}">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {%- for it in items %}
+    {
+      "@type": "ListItem",
+      "position": {{ loop.index }},
+      "name": {{ it.label | tojson }},
+      "item": {{ (base_url ~ it.href) | tojson }}
+    }{% if not loop.last %},{% endif %}
+    {%- endfor %}
+  ]
+}
+</script>
+{%- endmacro %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_crumbs.html" import breadcrumbs, breadcrumbs_jsonld %}
+{% block title %}Заявка на замер бани — {{ settings.SITE_NAME }}{% endblock %}
+{% block description %}Оставьте заявку на замер бани: размеры помещений, материал стен, есть ли печь. Перезвоним в рабочее время и договоримся о выезде. Выезд по Екатеринбургу бесплатно.{% endblock %}
+{% block jsonld %}{{ breadcrumbs_jsonld(crumbs_list, settings.site_url) }}{% endblock %}
+{% block content %}
+{{ breadcrumbs(crumbs_list) }}
+<header class="page-head">
+  <p class="eyebrow">Заявка на замер</p>
+  <h1 class="h1">Расскажите про вашу баню</h1>
+  <p class="lead">Напишите, что знаете: размеры помещений, материал стен, есть ли печь. Перезвоним, уточним остальное
+    и договоримся о выезде на замер.</p>
+</header>
+
+{% if error %}
+  <div class="alert alert-error" role="alert">{{ icon("alert", 20) }}<p>{{ error }}</p></div>
+{% endif %}
+
+<div class="form-grid">
+  <form method="post" action="/order" novalidate data-lead-form>
+    <div class="field">
+      <label class="field__label" for="name">Как вас зовут <span class="required-mark">*</span></label>
+      <input class="input" id="name" name="name" type="text" required maxlength="80" autocomplete="name"
+             value="{{ form.name }}" placeholder="Например, Евгений">
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="phone">Телефон для звонка <span class="required-mark">*</span></label>
+      <input class="input" id="phone" name="phone" type="tel" required maxlength="25" autocomplete="tel"
+             inputmode="tel" value="{{ form.phone }}" placeholder="+7 (___) ___-__-__">
+      <p class="field__hint">{{ icon("info", 16) }} Позвоним в рабочее время, с 9:00 до 19:00.</p>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="comment">Что за баня <span class="optional muted">необязательно</span></label>
+      <textarea class="input" id="comment" name="comment" maxlength="1000"
+                placeholder="Например: парная 2×2,5 м, стены из бревна, печь электрическая, нужна обшивка липой и полки">{{ form.comment }}</textarea>
+      <p class="field__hint">{{ icon("info", 16) }} Размеры, материал стен, есть ли печь и что хотите сделать.</p>
+    </div>
+    {# honeypot: люди его не видят, боты заполняют — такие заявки отбрасываем #}
+    <div class="sr-only" aria-hidden="true">
+      <label for="website">Не заполняйте это поле</label>
+      <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+    </div>
+
+    <button class="btn fill btn-lg" type="submit" data-lead-submit>Отправить заявку</button>
+
+    <p class="form-note" style="margin-top:18px">
+      Нажимая кнопку, вы соглашаетесь на обработку имени и телефона, чтобы мы могли перезвонить.
+      Данные храним только для связи по этой заявке: <a href="/privacy">политика конфиденциальности</a>.
+      Ничего не передаём третьим лицам.
+    </p>
+  </form>
+
+  <aside class="note-card">
+    <h3>Что будет после заявки</h3>
+    <ol>
+      <li>Перезвоним и уточним размеры помещений и материал стен.</li>
+      <li>Договоримся о выезде на замер и осмотрим объект.</li>
+      <li>Пришлём смету с ценами по позициям прайса и согласуем материалы.</li>
+    </ol>
+    <p class="form-note" style="margin-top:20px">
+      Выезд на замер в пределах Екатеринбурга — бесплатно (регламент, п. 2.1).
+      По области — от 2 000 ₽ в зависимости от расстояния (прайс, поз. 54),
+      сумма засчитывается в стоимость при заключении договора.
+    </p>
+    <div class="acts" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px">
+      <a class="btn fill" href="tel:{{ settings.phone_href }}" data-goal="call">{{ icon("person", 18) }} Позвонить</a>
+      {% if bot_username %}<a class="btn" href="https://t.me/{{ bot_username }}">{{ icon("send", 18) }} Спросить в боте</a>{% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+  // Кнопка блокируется на время отправки, чтобы не ушло две заявки подряд.
+  (function () {
+    var form = document.querySelector("[data-lead-form]");
+    if (!form) return;
+    form.addEventListener("submit", function () {
+      var b = form.querySelector("[data-lead-submit]");
+      if (b) { b.disabled = true; b.textContent = "Отправляю…"; }
+    });
+    window.addEventListener("pageshow", function () {
+      var b = form.querySelector("[data-lead-submit]");
+      if (b) { b.disabled = false; b.textContent = "Отправить заявку"; }
+    });
+  })();
+</script>
+{% endblock %}

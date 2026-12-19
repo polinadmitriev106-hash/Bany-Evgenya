@@ -1,0 +1,27 @@
+[project]
+name = "photo-roll-bot"
+version = "0.1.0"
+description = "Telegram-бот, который делает видео из фото"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = ["ffmpeg: тест запускает настоящий ffmpeg (пропускается, если его нет)"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008", "RUF001"]
+
+[tool.ruff.lint.per-file-ignores]
+# тексты для пользователя удобнее держать одной строкой
+"app/bot/texts.py" = ["E501"]
+"app/ai/assistant.py" = ["E501"]
+# в отчёте длинные строки — это строки markdown-таблиц, переносить их нельзя
+"tools/make_report.py" = ["E501"]

@@ -1,0 +1,26 @@
+# секреты — всё, кроме шаблона .env.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+credentials.json
+
+# база, ролики, временные файлы
+data/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# системное
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

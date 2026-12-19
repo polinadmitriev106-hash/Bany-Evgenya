@@ -1,0 +1,9 @@
+# Для разработки и тестов: pip install -r requirements-dev.txt
+-r requirements.txt
+pytest==9.1.1
+pytest-asyncio==1.4.0
+respx==0.23.1
+ruff==0.17.2
+# для tools/make_price_xlsx.py и tools/extract_sources.py (сборка прайса из базы знаний)
+openpyxl==3.1.5
+segno==1.6.6  # QR-код для добавления второго фактора админки (tools/make_admin_totp.py)

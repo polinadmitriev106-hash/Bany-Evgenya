@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Личный кабинет{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<header class="page-head page-head--row">
+  <div>
+    <p class="eyebrow">Баланс и ролики</p>
+    <h1 class="h1">Личный кабинет</h1>
+  </div>
+  <a class="btn btn-plain" href="/logout">{{ icon("logout", 18) }} Выйти</a>
+</header>
+<div class="stats stats--3">
+  <div class="card stat">
+    <span class="stat__icon">{{ icon("film", 20) }}</span>
+    <span class="stat__label">Бесплатных роликов</span>
+    <span class="stat__value num">{{ user.free_left }}</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__icon">{{ icon("card", 20) }}</span>
+    <span class="stat__label">Кредитов</span>
+    <span class="stat__value num">{{ user.credits }}</span>
+  </div>
+  <div class="card stat stat--action">
+    <span class="stat__icon">{{ icon("plus", 20) }}</span>
+    <span class="stat__label">Пополнить</span>
+    {% if bot_username %}
+      <a class="btn btn-primary" href="https://t.me/{{ bot_username }}?start=topup">Пополнить в боте</a>
+    {% else %}
+      <span class="stat__hint">Пополнение работает в Telegram-боте.</span>
+    {% endif %}
+  </div>
+</div>
+<section class="block">
+  <h2 class="h2">Мои ролики</h2>
+  {% include "_jobs.html" %}
+</section>
+{% endblock %}

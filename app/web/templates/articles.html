@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_crumbs.html" import breadcrumbs, breadcrumbs_jsonld %}
+{% block title %}Статьи об отделке бань — {{ settings.SITE_NAME }}{% endblock %}
+{% block description %}Разборы по документам: чем пропитывать полки, какие породы дерева допустимы в парной,
+  зачем фольга и вентзазор, как принять работу по допускам и из чего складывается стоимость.{% endblock %}
+{% block jsonld %}{{ breadcrumbs_jsonld(crumbs_list, settings.site_url) }}{% endblock %}
+{% block content %}
+{{ breadcrumbs(crumbs_list) }}
+<header class="page-head page-head--center">
+  <span class="page-head__icon">{{ icon("search", 28) }}</span>
+  <h1 class="h1">Статьи об отделке бань</h1>
+  <p class="lead">Разборы по тем же документам, по которым идут работы: регламенту, прайсу и договору.
+    Каждый факт — с пунктом документа или номером позиции прайса, без «в среднем по рынку».</p>
+</header>
+
+<ul class="list-group">
+  {% for a in articles %}
+  <li>
+    <span class="list-group__icon">{{ icon("check-circle", 20) }}</span>
+    <div>
+      <b><a href="/articles/{{ a.slug }}">{{ a.title }}</a></b>
+      <p>{{ a.description }}</p>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+
+<div class="card callout">
+  <span class="callout__icon">{{ icon("ruble", 22) }}</span>
+  <div>
+    <b>Нужен расчёт по вашей бане</b>
+    <p>Калькулятор считает по прайсу и показывает каждую строку с номером позиции.
+      Итог — после замера: <a href="/calculator">открыть калькулятор</a>
+      или <a href="/order">записаться на замер</a>.</p>
+  </div>
+</div>
+
+<p class="form-note" style="margin-top:28px">Обновлено {{ site_updated }}.</p>
+{% endblock %}

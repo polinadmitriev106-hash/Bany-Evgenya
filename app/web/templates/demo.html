@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Демо: ролик из фото{% endblock %}
+{% block content %}
+{% set tpl_icons = {"banya_portfolio": "house", "before_after": "split", "simple": "sparkles"} %}
+{% set tpl_hints = {"banya_portfolio": "Зум, панорамы и мягкие переходы",
+                    "before_after": "Два кадра с подписями ДО и ПОСЛЕ",
+                    "simple": "Спокойное движение для любой работы"} %}
+{% set aspect_hints = {"9:16": "Истории и клипы", "1:1": "Лента", "16:9": "Видеохостинги"} %}
+<header class="page-head">
+  <p class="eyebrow">Демо без Telegram</p>
+  <h1 class="h1">Ролик из фото</h1>
+  <p class="lead">Загрузите от 1 до {{ max_photos }} фото, выберите шаблон и формат. Сайт соберёт ролик тем же
+    монтажом, что и бот в Telegram.</p>
+</header>
+
+{% if error %}
+  <div class="alert alert-error" role="alert">{{ icon("alert", 20) }}<p>{{ error }}</p></div>
+{% endif %}
+
+<form class="demo-grid" method="post" action="/demo" enctype="multipart/form-data" data-demo-form>
+  <div class="card form-card">
+    <div class="field">
+      <span class="field__label" id="photos-label">Фото</span>
+      <label class="dropzone" for="photos" data-dropzone>
+        <input id="photos" class="sr-only" type="file" name="photos" accept="image/jpeg,image/png,image/webp"
+               multiple required aria-describedby="photos-hint" data-max="{{ max_photos }}">
+        <span class="dropzone__icon">{{ icon("photos", 28) }}</span>
+        <span class="dropzone__title" data-files-title>Перетащите фото сюда</span>
+        <span class="dropzone__hint" id="photos-hint" data-files-hint>JPEG, PNG или WEBP, до {{ max_mb }} МБ каждое, не больше {{ max_photos }} фото</span>
+        <span class="btn btn-secondary btn-sm dropzone__btn" data-files-btn>Выбрать фото</span>
+      </label>
+      <ol class="thumbs" data-thumbs hidden></ol>
+    </div>
+
+    <fieldset class="field">
+      <legend class="field__label">Шаблон</legend>
+      <div class="tiles">
+        {% for code, name in template_names.items() %}
+          <label class="tile">
+            <input class="sr-only" type="radio" name="template" value="{{ code }}" data-label="{{ name }}"{% if loop.first %} checked{% endif %}>
+            <span class="tile__body">
+              <span class="tile__icon">{{ icon(tpl_icons.get(code, "film"), 22) }}</span>
+              <span class="tile__title">{{ name }}</span>
+              <span class="tile__text">{{ tpl_hints.get(code, "") }}</span>
+              <span class="tile__check">{{ icon("check", 14) }}</span>
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+      <p class="field__hint">{{ icon("info", 16) }} Для «До / После» нужно ровно 2 фото: сначала ДО, потом ПОСЛЕ.</p>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend class="field__label">Формат</legend>
+      <div class="segmented">
+        {% for code, name in aspect_names.items() %}
+          <label class="segmented__item">
+            <input class="sr-only" type="radio" name="aspect" value="{{ code }}" data-label="{{ name }}, {{ code }}"{% if loop.first %} checked{% endif %}>
+            <span class="segmented__body">
+              <span class="ratio" style="--r: {{ code | replace(':', '/') }}" aria-hidden="true"></span>
+              <span class="segmented__text"><b>{{ name }}</b><small>{{ code }} · {{ aspect_hints.get(code, "") }}</small></span>
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label class="field__label" for="caption">Подпись на первом кадре <span class="optional">необязательно</span></label>
+      <input class="input" id="caption" type="text" name="caption" maxlength="40" placeholder="Парилка из липы" autocomplete="off">
+      <p class="field__hint field__hint--split"><span>Появится крупно поверх первого фото.</span><span class="num" data-counter>0 / 40</span></p>
+    </div>
+
+    <div class="form-foot">
+      <button class="btn btn-primary btn-lg" type="submit" data-submit>Собрать ролик</button>
+      <p class="form-foot__note">{{ icon("lock", 16) }} Только тестовые фото. Файлы удаляются через {{ ttl }} мин.</p>
+    </div>
+  </div>
+
+  <aside class="card preview" aria-label="Предпросмотр">
+    <div class="preview__head">
+      <span class="preview__label">Предпросмотр</span>
+      <span class="pill" data-meta-count>Нет фото</span>
+    </div>
+    <div class="preview__stage">
+      <div class="preview__frame" data-frame style="--r: 9/16">
+        <img data-preview-img alt="" hidden>
+        <span class="preview__empty" data-preview-empty>{{ icon("photo", 28) }}<span>Здесь появится первый кадр</span></span>
+        <span class="preview__caption" data-preview-caption hidden></span>
+      </div>
+    </div>
+    <dl class="meta">
+      <div><dt>Шаблон</dt><dd data-meta-template>{{ template_names.values() | first }}</dd></div>
+      <div><dt>Формат</dt><dd data-meta-aspect>{% for code, name in aspect_names.items() %}{% if loop.first %}{{ name }}, {{ code }}{% endif %}{% endfor %}</dd></div>
+    </dl>
+  </aside>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+  // Живой предпросмотр формы: выбранные фото, формат кадра и подпись. Без JS форма работает как обычно.
+  (function () {
+    var form = document.querySelector("[data-demo-form]");
+    if (!form) return;
+    var input = form.querySelector("#photos"), zone = form.querySelector("[data-dropzone]");
+    var thumbs = form.querySelector("[data-thumbs]"), title = form.querySelector("[data-files-title]");
+    var btn = form.querySelector("[data-files-btn]"), count = form.querySelector("[data-meta-count]");
+    var frame = form.querySelector("[data-frame]"), img = form.querySelector("[data-preview-img]");
+    var empty = form.querySelector("[data-preview-empty]"), cap = form.querySelector("[data-preview-caption]");
+    var caption = form.querySelector("#caption"), counter = form.querySelector("[data-counter]");
+    var urls = [];
+
+    function renderFiles() {
+      urls.forEach(URL.revokeObjectURL); urls = [];
+      var files = Array.prototype.slice.call(input.files || []);
+      thumbs.innerHTML = "";
+      thumbs.hidden = files.length === 0;
+      zone.classList.toggle("has-files", files.length > 0);
+      if (!files.length) {
+        title.textContent = "Перетащите фото сюда"; btn.textContent = "Выбрать фото";
+        count.textContent = "Нет фото"; img.hidden = true; empty.hidden = false; return;
+      }
+      title.textContent = "Выбрано: " + files.length + " фото";
+      btn.textContent = "Выбрать другие";
+      count.textContent = files.length + " фото";
+      files.forEach(function (f, i) {
+        var url = URL.createObjectURL(f); urls.push(url);
+        var li = document.createElement("li");
+        var im = document.createElement("img"); im.src = url; im.alt = f.name;
+        var n = document.createElement("span"); n.className = "thumbs__num"; n.textContent = i + 1;
+        li.title = f.name; li.appendChild(im); li.appendChild(n); thumbs.appendChild(li);
+      });
+      img.src = urls[0]; img.hidden = false; empty.hidden = true;
+    }
+    function renderChoice() {
+      var t = form.querySelector("input[name=template]:checked");
+      var a = form.querySelector("input[name=aspect]:checked");
+      if (t) form.querySelector("[data-meta-template]").textContent = t.dataset.label;
+      if (a) {
+        form.querySelector("[data-meta-aspect]").textContent = a.dataset.label;
+        frame.style.setProperty("--r", a.value.replace(":", "/"));
+      }
+    }
+    function renderCaption() {
+      var v = caption.value.trim();
+      counter.textContent = caption.value.length + " / 40";
+      cap.textContent = v; cap.hidden = !v;
+    }
+    input.addEventListener("change", renderFiles);
+    form.addEventListener("change", function (e) { if (e.target.type === "radio") renderChoice(); });
+    caption.addEventListener("input", renderCaption);
+    ["dragenter", "dragover"].forEach(function (ev) {
+      zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("is-over"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      zone.addEventListener(ev, function () { zone.classList.remove("is-over"); });
+    });
+    zone.addEventListener("drop", function (e) {
+      e.preventDefault();
+      if (e.dataTransfer && e.dataTransfer.files.length) { input.files = e.dataTransfer.files; renderFiles(); }
+    });
+    form.addEventListener("submit", function () {
+      var b = form.querySelector("[data-submit]"); b.disabled = true; b.textContent = "Загружаю фото…";
+    });
+    window.addEventListener("pageshow", function () {
+      var b = form.querySelector("[data-submit]"); b.disabled = false; b.textContent = "Собрать ролик";
+    });
+    renderFiles(); renderChoice(); renderCaption();
+  })();
+</script>
+{% endblock %}

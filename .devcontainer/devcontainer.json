@@ -1,0 +1,48 @@
+// Запуск проекта в GitHub Codespaces: открыл и сразу видишь сайт.
+{
+  "name": "ФотоРолик (бот + сайт)",
+  "build": { "dockerfile": "Dockerfile" },
+  "hostRequirements": { "cpus": 2, "memory": "4gb" },
+  "postCreateCommand": "bash scripts/codespace-setup.sh",
+  "postStartCommand": "nohup bash scripts/codespace-start.sh > /tmp/codespace-start.log 2>&1 &",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "Сайт ФотоРолик", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] },
+    "vscode": { "extensions": ["ms-python.python"] }
+  },
+  "secrets": {
+    "BOT_TOKEN": {
+      "description": "Необязательно. Токен Telegram-бота от @BotFather. Без него работает только сайт."
+    },
+    "BOT_USERNAME": {
+      "description": "Необязательно. Имя бота без @, чтобы на сайте были ссылки на бота."
+    },
+    "ADMIN_TG_IDS": {
+      "description": "Необязательно. Ваш Telegram id (узнать у @userinfobot), можно несколько через запятую."
+    },
+    "LLM_PROVIDER": {
+      "description": "Необязательно. ИИ для подписей: anthropic, gigachat или openai_compat. Без ключей работает mock."
+    },
+    "ANTHROPIC_API_KEY": {
+      "description": "Необязательно. Ключ Anthropic, если LLM_PROVIDER=anthropic."
+    },
+    "GIGACHAT_AUTH_KEY": {
+      "description": "Необязательно. Ключ авторизации GigaChat, если LLM_PROVIDER=gigachat."
+    },
+    "OPENAI_COMPAT_BASE_URL": {
+      "description": "Необязательно. Адрес OpenAI-совместимого API (например https://openrouter.ai/api/v1)."
+    },
+    "OPENAI_COMPAT_API_KEY": {
+      "description": "Необязательно. Ключ OpenAI-совместимого API."
+    },
+    "OPENAI_COMPAT_MODEL": {
+      "description": "Необязательно. Модель для OpenAI-совместимого API."
+    },
+    "REPLICATE_API_TOKEN": {
+      "description": "Необязательно и платно. Ключ Replicate для настоящего ИИ-видео. Без него ролики собирает ffmpeg."
+    }
+  }
+}
