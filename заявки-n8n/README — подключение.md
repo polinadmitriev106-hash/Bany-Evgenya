@@ -39,8 +39,10 @@ https://hq6h6q6h-5679.euw.devtunnels.ms/webhook/banya-booking
 Проверять адрес открытием в браузере бессмысленно: он принимает только POST.
 
 ```powershell
-curl -s -X POST https://hq6h6q6h-5679.euw.devtunnels.ms/webhook/banya-booking -H "Content-Type: application/json" --data '{\"name\":\"Проверка\",\"phone\":\"+7 912 000-00-00\",\"comment\":\"тест\"}'
+curl.exe -s -X POST https://hq6h6q6h-5679.euw.devtunnels.ms/webhook/banya-booking -H "Content-Type: application/json" --data '{"name":"Проверка","phone":"+7 912 000-00-00","comment":"тест"}'
 ```
+
+(в PowerShell для curl нужен `curl.exe`, а JSON берётся в одинарные кавычки как есть)
 
 Признак работы — `{"ok": true}` в ответе и новая строка в n8n → Executions.
 
