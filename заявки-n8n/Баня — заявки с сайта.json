@@ -94,7 +94,8 @@
             "id": "Jk79hdpfeUFaErCn",
             "name": "личный сайт бот"
           }
-        }
+        },
+        "onError": "continueRegularOutput"
       },
       {
         "parameters": {
