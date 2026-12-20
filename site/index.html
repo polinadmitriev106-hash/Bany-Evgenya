@@ -604,8 +604,8 @@
           <label for="lead-website">Не заполняйте</label>
           <input id="lead-website" name="website" type="text" tabindex="-1" autocomplete="off">
         </div>
-        <button class="btn fill btn-block" type="button" disabled aria-disabled="true" title="В статической копии онлайн-заявка не отправляется">Оставить заявку <svg class="icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14m0 0-5.5-5.5M19 12l-5.5 5.5"/></svg></button>
-      <p class="form-note" style="margin-top:18px"><strong>Это статическая копия сайта:</strong> онлайн-заявка здесь не отправляется. Позвоните: <a href="tel:+79126336319">+7 (912) 633-63-19</a> — и мастер перезвонит в рабочее время.</p>
+        <button class="btn fill btn-block" type="submit">Оставить заявку <svg class="icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14m0 0-5.5-5.5M19 12l-5.5 5.5"/></svg></button>
+      <p class="form-note" style="margin-top:18px">Заявка уходит мастеру в Telegram сразу, как вы нажмёте кнопку. Если что-то пойдёт не так — позвоните: <a href="tel:+79126336319">+7 (912) 633-63-19</a>.</p>
 </form>
       <p class="lead-form__note"><svg class="icon " width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg> Ваши данные в безопасности — <a href="/privacy">политика</a></p>
     </aside>
@@ -648,7 +648,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Евгений. Отделка парных. Все права защищены. Обновлено 19.12.2026.</span>
+        <span>© 2026 Евгений. Отделка парных. Все права защищены. Обновлено 20.12.2026.</span>
         <nav class="footer-links" aria-label="Служебные ссылки">
           <a href="/privacy">Политика конфиденциальности</a>
           <a href="/sitemap.xml">Карта сайта</a>
@@ -713,5 +713,69 @@
   })();
 </script>
 
+
+<script>
+  // Заявка с формы: сервера на статике нет, поэтому данные уходят прямо в n8n.
+  (function () {
+    var BOOKING_URL = "https://hq6h6q6h-5679.euw.devtunnels.ms/webhook/banya-booking";
+    var PHONE = "+79126336319";
+    var PHONE_PRETTY = "+7 (912) 633-63-19";
+    var forms = document.querySelectorAll("[data-lead-form], [data-lead-quick]");
+    if (!forms.length) return;
+
+    Array.prototype.forEach.call(forms, function (form) {
+      var note = document.createElement("p");
+      note.className = "form-note";
+      note.setAttribute("role", "status");
+      note.setAttribute("aria-live", "polite");
+      note.hidden = true;
+      form.appendChild(note);
+
+      function say(text) { note.hidden = false; note.textContent = text; }
+
+      function sayCall(text) {
+        note.hidden = false;
+        note.textContent = text + " Позвоните: ";
+        var a = document.createElement("a");
+        a.href = "tel:" + PHONE;
+        a.textContent = PHONE_PRETTY;
+        note.appendChild(a);
+        note.appendChild(document.createTextNode("."));
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var data = new FormData(form);
+        var payload = {
+          name: (data.get("name") || "").trim(),
+          phone: (data.get("phone") || "").trim(),
+          comment: (data.get("comment") || "").trim(),
+          website: (data.get("website") || "").trim(),
+          source: "bany-evgenya.vercel.app"
+        };
+        var button = form.querySelector("[data-lead-submit], button[type=submit]");
+        var label = button ? button.textContent : "";
+        if (button) { button.disabled = true; button.textContent = "Отправляю…"; }
+        say("Отправляю заявку…");
+
+        fetch(BOOKING_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+          .then(function (response) { return response.json(); })
+          .then(function (result) {
+            if (result && result.ok) { window.location.href = "/thanks"; return; }
+            sayCall((result && result.error) ? result.error : "Заявка не ушла.");
+            if (button) { button.disabled = false; button.textContent = label; }
+          })
+          .catch(function () {
+            sayCall("Заявка не ушла: мастеру сейчас не дозвониться из сети.");
+            if (button) { button.disabled = false; button.textContent = label; }
+          });
+      });
+    });
+  })();
+</script>
 </body>
 </html>

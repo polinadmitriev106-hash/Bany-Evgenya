@@ -1,0 +1,270 @@
+[
+  {
+    "id": "BanyaZayavki001",
+    "name": "Баня — заявки с сайта",
+    "active": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "banya-booking",
+          "responseMode": "responseNode",
+          "options": {
+            "allowedOrigins": "https://bany-evgenya.vercel.app,http://localhost:8020,http://127.0.0.1:8020"
+          }
+        },
+        "id": "b1a2c3d4-0001-4a00-9000-000000000001",
+        "name": "Заявка с сайта",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          -40,
+          300
+        ],
+        "webhookId": "banya-booking"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "jsCode": "\n// Проверка заявки с формы: чистим поля, отсекаем роботов и мусор.\nconst cut = (value, limit) => String(value ?? '').replace(/\\s+/g, ' ').trim().slice(0, limit);\nconst esc = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n\nconst raw = $input.first().json;\nconst body = raw.body && typeof raw.body === 'object' ? raw.body : raw;\n\nconst name = cut(body.name, 80);\nconst phone = cut(body.phone, 25);\nconst comment = cut(body.comment, 1000);\nconst honeypot = cut(body.website, 50);           // скрытое поле: заполнил робот\nconst digits = phone.replace(/\\D/g, '');\n\nconst isRobot = honeypot.length > 0;\nconst valid = !isRobot && name.length >= 2 && digits.length >= 10 && digits.length <= 15;\n\nconst when = new Date().toLocaleString('ru-RU', { timeZone: 'Asia/Yekaterinburg' });\nconst admin_text = [\n  '🏠 <b>Заявка с сайта «Евгений. Отделка парных»</b>',\n  '',\n  `Имя: ${esc(name)}`,\n  `Телефон: ${esc(phone)}`,\n  `Про баню: ${esc(comment) || 'не указано'}`,\n  '',\n  `Когда: ${esc(when)}`,\n  'Источник: bany-evgenya.vercel.app',\n].join('\\n');\n\nreturn [{ json: {\n  valid,\n  is_robot: isRobot,\n  route: isRobot ? 'silent' : (valid ? 'ok' : 'invalid'),\n  admin_text,\n} }];\n"
+        },
+        "id": "b1a2c3d4-0002-4a00-9000-000000000002",
+        "name": "Проверка заявки",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          220,
+          300
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "b1a2c3d4-0003-4a00-9000-000000000003",
+                "leftValue": "={{ $json.valid }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "b1a2c3d4-0004-4a00-9000-000000000004",
+        "name": "Заявка валидна?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2,
+        "position": [
+          480,
+          300
+        ]
+      },
+      {
+        "parameters": {
+          "chatId": "5149512144",
+          "text": "={{ $json.admin_text }}",
+          "additionalFields": {
+            "appendAttribution": false,
+            "disable_web_page_preview": true,
+            "parse_mode": "HTML"
+          }
+        },
+        "id": "b1a2c3d4-0005-4a00-9000-000000000005",
+        "name": "Карточка в Telegram",
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          760,
+          200
+        ],
+        "credentials": {
+          "telegramApi": {
+            "id": "Jk79hdpfeUFaErCn",
+            "name": "личный сайт бот"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $('Карточка в Telegram').first().json.error ? { ok: false, error: 'Заявка не ушла: карточка не передана в Telegram.' } : { ok: true, message: 'Заявка принята. Перезвоним в рабочее время.' } }}",
+          "options": {}
+        },
+        "id": "b1a2c3d4-0006-4a00-9000-000000000006",
+        "name": "Ответ: заявка принята",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          1060,
+          100
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "b1a2c3d4-0007-4a00-9000-000000000007",
+                "leftValue": "={{ $json.route }}",
+                "rightValue": "silent",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "b1a2c3d4-0008-4a00-9000-000000000008",
+        "name": "Это робот?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2,
+        "position": [
+          760,
+          400
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ { ok: true, message: \"Заявка принята.\" } }}",
+          "options": {}
+        },
+        "id": "b1a2c3d4-0009-4a00-9000-000000000009",
+        "name": "Ответ: принято молча",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          1060,
+          420
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ { ok: false, error: \"Проверьте имя и телефон: заявка не принята.\" } }}",
+          "options": {}
+        },
+        "id": "b1a2c3d4-0010-4a00-9000-0000000010",
+        "name": "Ответ: заявка не принята",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          1060,
+          560
+        ]
+      },
+      {
+        "parameters": {
+          "content": "## Баня — заявки с сайта\n\nФорма на `bany-evgenya.vercel.app` отправляет имя, телефон и описание сюда,\nна вебхук `POST /webhook/banya-booking`.\n\n- **Проверка заявки** — чистит поля, отсекает роботов (скрытое поле `website`) и мусор.\n- **Карточка в Telegram** — заявка уходит в чат из поля `chatId`. Там стоит `5149512144`\n  (чат Полины). Чтобы заявки шли Евгению, впишите его chat id.\n- Форме возвращается `{\"ok\": true}`, если карточка ушла, и `{\"ok\": false}`, если нет —\n  на сайте это подписано честно: «Заявка не ушла, позвоните».\n\nАдрес вебхука наружу: `https://<туннель>-5679.euw.devtunnels.ms/webhook/banya-booking`.\nПорт 5679 ведёт в прокси, который пропускает только `/webhook/*`.",
+          "height": 460,
+          "width": 460,
+          "color": 4
+        },
+        "id": "b1a2c3d4-0011-4a00-9000-0000000011",
+        "name": "Как это работает",
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -60,
+          60
+        ]
+      }
+    ],
+    "connections": {
+      "Заявка с сайта": {
+        "main": [
+          [
+            {
+              "node": "Проверка заявки",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Проверка заявки": {
+        "main": [
+          [
+            {
+              "node": "Заявка валидна?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Заявка валидна?": {
+        "main": [
+          [
+            {
+              "node": "Карточка в Telegram",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Это робот?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Карточка в Telegram": {
+        "main": [
+          [
+            {
+              "node": "Ответ: заявка принята",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Это робот?": {
+        "main": [
+          [
+            {
+              "node": "Ответ: принято молча",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Ответ: заявка не принята",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null
+  }
+]

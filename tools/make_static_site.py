@@ -48,14 +48,92 @@ CSS_URL_RE = re.compile(r'url\((["\']?)(/[^)"\']+)\1\)')
 FORM_RE = re.compile(r'<form\b[^>]*action="/order"[^>]*>.*?</form>', re.S)
 
 LOCAL_HOSTS = re.compile(r"https?://(?:localhost|127\.0\.0\.1)(?::\d+)?")
+
+# Вебхук приёма заявок: публичный адрес туннеля, порт 5679 смотрит в прокси .claude/webhook-proxy.cjs,
+# тот пропускает только /webhook/*. Настроен в личном n8n — см. заявки-n8n/README — подключение.md
+BOOKING_URL_DEFAULT = "https://hq6h6q6h-5679.euw.devtunnels.ms/webhook/banya-booking"
 LOCAL_HOSTS_ABS_RE = re.compile(r"https?://(?:localhost|127\.0\.0\.1)(?::\d+)?(/static/[^\"'\s)]+)")
 
 FORM_NOTE = (
+    '<p class="form-note" style="margin-top:18px">'
+    "Заявка уходит мастеру в Telegram сразу, как вы нажмёте кнопку. "
+    'Если что-то пойдёт не так — позвоните: <a href="tel:{phone}">{phone_pretty}</a>.'
+    "</p>\n"
+)
+
+# Заявка уходит напрямую в n8n: на статике нет своего сервера, поэтому форма
+# отправляет имя, телефон и описание обычным POST на вебхук.
+OFFLINE_NOTE = (
     '<p class="form-note" style="margin-top:18px">'
     "<strong>Это статическая копия сайта:</strong> онлайн-заявка здесь не отправляется. "
     'Позвоните: <a href="tel:{phone}">{phone_pretty}</a> — и мастер перезвонит в рабочее время.'
     "</p>\n"
 )
+BOOKING_SCRIPT = """
+<script>
+  // Заявка с формы: сервера на статике нет, поэтому данные уходят прямо в n8n.
+  (function () {
+    var BOOKING_URL = "%(booking_url)s";
+    var PHONE = "%(phone)s";
+    var PHONE_PRETTY = "%(phone_pretty)s";
+    var forms = document.querySelectorAll("[data-lead-form], [data-lead-quick]");
+    if (!forms.length) return;
+
+    Array.prototype.forEach.call(forms, function (form) {
+      var note = document.createElement("p");
+      note.className = "form-note";
+      note.setAttribute("role", "status");
+      note.setAttribute("aria-live", "polite");
+      note.hidden = true;
+      form.appendChild(note);
+
+      function say(text) { note.hidden = false; note.textContent = text; }
+
+      function sayCall(text) {
+        note.hidden = false;
+        note.textContent = text + " Позвоните: ";
+        var a = document.createElement("a");
+        a.href = "tel:" + PHONE;
+        a.textContent = PHONE_PRETTY;
+        note.appendChild(a);
+        note.appendChild(document.createTextNode("."));
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var data = new FormData(form);
+        var payload = {
+          name: (data.get("name") || "").trim(),
+          phone: (data.get("phone") || "").trim(),
+          comment: (data.get("comment") || "").trim(),
+          website: (data.get("website") || "").trim(),
+          source: "bany-evgenya.vercel.app"
+        };
+        var button = form.querySelector("[data-lead-submit], button[type=submit]");
+        var label = button ? button.textContent : "";
+        if (button) { button.disabled = true; button.textContent = "Отправляю…"; }
+        say("Отправляю заявку…");
+
+        fetch(BOOKING_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+          .then(function (response) { return response.json(); })
+          .then(function (result) {
+            if (result && result.ok) { window.location.href = "/thanks"; return; }
+            sayCall((result && result.error) ? result.error : "Заявка не ушла.");
+            if (button) { button.disabled = false; button.textContent = label; }
+          })
+          .catch(function () {
+            sayCall("Заявка не ушла: мастеру сейчас не дозвониться из сети.");
+            if (button) { button.disabled = false; button.textContent = label; }
+          });
+      });
+    });
+  })();
+</script>
+"""
 
 CALC_NOTE = (
     '<p class="form-note" style="margin-top:14px">'
@@ -120,7 +198,8 @@ def collect_assets(html: str) -> set[str]:
     return found
 
 
-def rewrite_html(html: str, site_url: str, phone_pretty: str, phone: str) -> str:
+def rewrite_html(html: str, site_url: str, phone_pretty: str, phone: str,
+                 booking_url: str) -> str:
     """Приводим страницу к жизни без сервера."""
     # 1. Абсолютные адреса — на публичный домен (сейчас там localhost).
     html = LOCAL_HOSTS.sub(site_url, html)
@@ -128,23 +207,30 @@ def rewrite_html(html: str, site_url: str, phone_pretty: str, phone: str) -> str
     # 2. nonce у скриптов нужен только вместе с заголовком CSP, на статике его нет.
     html = re.sub(r'\s+nonce="[^"]*"', "", html)
 
-    # 3. Заявки: без сервера POST /order отправлять некуда. Форм на сайте две —
-    #    на главной и на странице заявки, поэтому правим все сразу: снимаем action,
-    #    выключаем кнопку и приписываем, что делать вместо онлайн-заявки.
-    note = FORM_NOTE.format(phone=phone_href(phone), phone_pretty=phone_pretty)
+    # 3. Заявки: своего сервера на статике нет, поэтому форму переводим на вебхук n8n.
+    #    Форм на сайте две — на главной и на странице заявки, правим обе.
+    if 'action="/order"' in html:
+        note = (FORM_NOTE if booking_url else OFFLINE_NOTE).format(
+            phone=phone_href(phone), phone_pretty=phone_pretty)
 
-    def neutral_form(match: re.Match) -> str:
-        block = match.group(0).replace('action="/order"', 'action="#"')
-        block = re.sub(
-            r"(<button\b[^>]*?)\btype=\"submit\"",
-            r'\1type="button" disabled aria-disabled="true" '
-            r'title="В статической копии онлайн-заявка не отправляется"',
-            block,
-            count=1,
-        )
-        return block.replace("</form>", note + "</form>", 1)
+        def redecorate(match: re.Match) -> str:
+            block = match.group(0).replace('action="/order"', 'action="#"')
+            if not booking_url:
+                # вебхука нет — кнопка не должна делать вид, что отправляет
+                block = re.sub(
+                    r"(<button\b[^>]*?)\btype=\"submit\"",
+                    r'\1type="button" disabled aria-disabled="true"', block, count=1,
+                )
+            return block.replace("</form>", note + "</form>", 1)
 
-    html = FORM_RE.sub(neutral_form, html)
+        html = FORM_RE.sub(redecorate, html)
+        if booking_url:
+            script = BOOKING_SCRIPT % {
+                "booking_url": booking_url,
+                "phone": phone_href(phone),
+                "phone_pretty": phone_pretty,
+            }
+            html = html.replace("</body>", script + "</body>", 1)
 
     # 4. Калькулятор: живой пересчёт ходит на сервер — убираем только этот кусок кода.
     #    Целиком <script> удалять нельзя: на главной в том же блоке лежит просмотр фото.
@@ -176,10 +262,13 @@ def main() -> int:
     parser.add_argument("--base", default="http://127.0.0.1:8010", help="адрес работающего сайта")
     parser.add_argument("--out", default="site", help="папка для статики")
     parser.add_argument("--site-url", required=True, help="публичный адрес сайта")
+    parser.add_argument("--booking-url", default=BOOKING_URL_DEFAULT,
+                        help="вебхук n8n для заявок; пусто — форма будет отключена")
     args = parser.parse_args()
 
     base = args.base.rstrip("/")
     site_url = args.site_url.rstrip("/")
+    booking_url = args.booking_url.strip()
     out = Path(args.out)
     phone, phone_pretty = phone_from_site(base)
     if not phone:
@@ -199,7 +288,7 @@ def main() -> int:
             print(f"  страница {path}: {exc.code}, пропускаю")
             continue
         assets |= collect_assets(raw)
-        html = rewrite_html(raw, site_url, phone_pretty, phone)
+        html = rewrite_html(raw, site_url, phone_pretty, phone, booking_url)
         target = out / filename
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(html, encoding="utf-8")
