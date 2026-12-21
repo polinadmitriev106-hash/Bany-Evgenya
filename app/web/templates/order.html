@@ -46,7 +46,7 @@
 
     <button class="btn fill btn-lg" type="submit" data-lead-submit>Отправить заявку</button>
 
-    <p class="form-note" style="margin-top:18px">
+    <p class="form-note mt-4">
       Нажимая кнопку, вы соглашаетесь на обработку имени и телефона, чтобы мы могли перезвонить.
       Данные храним только для связи по этой заявке: <a href="/privacy">политика конфиденциальности</a>.
       Ничего не передаём третьим лицам.
@@ -60,12 +60,12 @@
       <li>Договоримся о выезде на замер и осмотрим объект.</li>
       <li>Пришлём смету с ценами по позициям прайса и согласуем материалы.</li>
     </ol>
-    <p class="form-note" style="margin-top:20px">
+    <p class="form-note mt-5">
       Выезд на замер в пределах Екатеринбурга — бесплатно (регламент, п. 2.1).
       По области — от 2 000 ₽ в зависимости от расстояния (прайс, поз. 54),
       сумма засчитывается в стоимость при заключении договора.
     </p>
-    <div class="acts" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px">
+    <div class="acts">
       <a class="btn fill" href="tel:{{ settings.phone_href }}" data-goal="call">{{ icon("person", 18) }} Позвонить</a>
       {% if bot_username %}<a class="btn" href="https://t.me/{{ bot_username }}">{{ icon("send", 18) }} Спросить в боте</a>{% endif %}
     </div>

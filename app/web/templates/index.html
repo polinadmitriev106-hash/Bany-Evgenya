@@ -95,9 +95,9 @@
     <div>
       <p class="eyebrow">Наши услуги</p>
       <h2>Комплексный подход к&nbsp;отделке парных</h2>
-      <p class="mute" style="max-width:34em">Внутренняя отделка под ключ: полы, стены, потолок, печной угол и полки.
+      <p class="sub">Внутренняя отделка под ключ: полы, стены, потолок, печной угол и полки.
         Состав работ и число этапов фиксируем в смете после замера — можно взять всё или только часть.</p>
-      <a class="btn" href="#stages">Как идёт работа</a>
+      <div class="acts"><a class="btn" href="#stages">Как идёт работа</a></div>
     </div>
     <div class="service-cards">
       {% for s in services %}
@@ -115,7 +115,7 @@
   <div class="wrap advantages">
     <div>
       <h2>Почему выбирают нас</h2>
-      <div class="advantages__grid" style="margin-top:30px">
+      <div class="advantages__grid">
         {% for a in advantages %}
           <div class="advantage">
             <span class="advantage__icon">{{ icon(a.icon, 24) }}</span>
@@ -138,7 +138,7 @@
     <div class="works-head">
       <div>
         <h2>Наши работы</h2>
-        <p class="mute" style="margin:0">Примеры выполненных проектов</p>
+        <p class="sub">Примеры выполненных проектов</p>
       </div>
       <a class="btn" href="#gallery">Смотреть все работы</a>
     </div>
@@ -153,8 +153,10 @@
 {# ---------------------------------------------------------------- галерея #}
 <section class="section--alt" id="gallery">
   <div class="wrap">
-    <h2>Все работы</h2>
-    <p class="mute" style="max-width:36em;margin:0">Парные, печные углы и авторский декор: подсветка, спилы, каменная и соляная облицовка.</p>
+    <div class="section-head">
+      <h2>Все работы</h2>
+      <p class="sub">Парные, печные углы и авторский декор: подсветка, спилы, каменная и соляная облицовка.</p>
+    </div>
     <div class="gal">
       {% for title, alt in works %}
         <button type="button" data-i="{{ loop.index0 }}" aria-label="Открыть фото: {{ title }}">
@@ -169,8 +171,11 @@
 {# ---------------------------------------------------------------- этапы #}
 <section id="stages">
   <div class="wrap">
-    <h2>Этапы — под вашу баню</h2>
-    <p class="mute" style="max-width:38em;margin:0">Состав, число и сроки этапов фиксируем в смете после замера: можно взять всё под ключ или только часть. Каждый этап вы принимаете отдельно и оплачиваете после приёмки.</p>
+    <div class="section-head">
+      <h2>Этапы — под вашу баню</h2>
+      <p class="sub">Состав, число и сроки этапов фиксируем в смете после замера: можно взять всё под ключ или только часть.
+        Каждый этап вы принимаете отдельно и оплачиваете после приёмки.</p>
+    </div>
     <div class="stages">
       <div><b>01</b><h3 class="h3">Полы под ключ</h3><p>Лаги, утепление, гидроизоляция, черновой и чистовой пол, слив, трап, обработка.</p></div>
       <div><b>02</b><h3 class="h3">Черновая отделка</h3><p>Утепление стен и потолка, пароизоляция фольгой, обрешётка, вентиляционный зазор.</p></div>
@@ -216,7 +221,7 @@
     <div>
       <p class="eyebrow">Материалы и документы</p>
       <h2>Спокойно по документам</h2>
-      <p class="mute">Правила прописаны в договоре и регламенте работ. Вы знаете, что будет и когда.</p>
+      <p class="sub">Правила прописаны в договоре и регламенте работ. Вы знаете, что будет и когда.</p>
     </div>
     <ul class="list">
       <li><b>Смета и этапы — под ваш объект</b><span class="mute">Число этапов, их состав и сроки определяются индивидуально по результатам замера и фиксируются в смете. Можно взять и часть работ.</span></li>
@@ -232,8 +237,10 @@
 {# ---------------------------------------------------------------- кейсы #}
 <section id="cases">
   <div class="wrap">
-    <h2>Кейсы</h2>
-    <p class="mute" style="max-width:38em;margin:0">Что сделано на конкретных объектах. Фото — с наших работ.</p>
+    <div class="section-head">
+      <h2>Кейсы</h2>
+      <p class="sub">Что сделано на конкретных объектах. Фото — с наших работ.</p>
+    </div>
     <div class="cases">
       {% for c in cases %}
         <article class="case">
@@ -257,7 +264,7 @@
         </article>
       {% endfor %}
     </div>
-    <p class="mute" style="margin-top:24px;font-size:14px">Площадь и стоимость по объектам не публикуем: итог зависит от размеров помещений и состава работ. Смета — после замера.</p>
+    <p class="mute cases__note">Площадь и стоимость по объектам не публикуем: итог зависит от размеров помещений и состава работ. Смета — после замера.</p>
   </div>
 </section>
 
@@ -279,11 +286,11 @@
 <section id="reviews">
   <div class="wrap">
     <h2>Отзывы</h2>
-    <div class="reviews" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:30px">
+    <div class="reviews">
       {% for r in reviews %}
-        <figure class="card" style="margin:0;padding:24px;display:grid;gap:14px">
-          <blockquote style="margin:0;font-size:15.5px;line-height:1.65">{{ r.text }}</blockquote>
-          <figcaption style="display:grid;gap:2px;font-size:14px">
+        <figure class="review">
+          <blockquote>{{ r.text }}</blockquote>
+          <figcaption>
             <b>{{ r.name }}</b>
             {% if r.place %}<span class="mute">{{ r.place }}</span>{% endif %}
             {% if r.object %}<span class="mute">{{ r.object }}</span>{% endif %}
@@ -299,11 +306,11 @@
 <section id="team">
   <div class="wrap">
     <h2>Кто делает</h2>
-    <div class="team" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:30px">
+    <div class="team">
       {% for m in team %}
-        <figure style="margin:0">
-          <img loading="lazy" src="/static/team/{{ m.photo }}" alt="{{ m.name }}, {{ m.role }}" width="400" height="400" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px">
-          <figcaption style="display:grid;gap:3px;padding-top:12px;font-size:14px"><b>{{ m.name }}</b><span class="mute">{{ m.role }}</span></figcaption>
+        <figure>
+          <img class="team__photo" loading="lazy" src="/static/team/{{ m.photo }}" alt="{{ m.name }}, {{ m.role }}" width="400" height="400">
+          <figcaption><b>{{ m.name }}</b><span class="mute">{{ m.role }}</span></figcaption>
         </figure>
       {% endfor %}
     </div>
@@ -359,14 +366,16 @@
     <div>
       <p class="eyebrow">Бот в Telegram</p>
       <h2>Спросить, не дожидаясь звонка</h2>
-      <p class="mute">Бот отвечает по прайсу, регламенту и договору: что входит в этап, сколько стоит работа, какие материалы допустимы в парной. Там же можно оставить заявку на замер.</p>
+      <p class="sub">Бот отвечает по прайсу, регламенту и договору: что входит в этап, сколько стоит работа, какие материалы допустимы в парной. Там же можно оставить заявку на замер.</p>
     </div>
     <div>
       <ul class="list">
         <li><b>Цены с номером позиции прайса</b><span class="mute">53 позиции: демонтаж, пол, потолок, стены, полки, печной угол, вентиляция.</span></li>
         <li><b>Условия с пунктом договора</b><span class="mute">Гарантия, приёмка, оплата этапов, ответственность сторон.</span></li>
       </ul>
-      <a class="btn fill" href="https://t.me/{{ bot_username }}" style="margin-top:20px">{{ icon("send", 18) }} Открыть бота</a>
+      <div class="acts acts--spaced">
+        <a class="btn fill" href="https://t.me/{{ bot_username }}">{{ icon("send", 18) }} Открыть бота</a>
+      </div>
     </div>
   </div>
 </section>

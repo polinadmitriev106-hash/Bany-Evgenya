@@ -27,7 +27,7 @@
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/banya.css">
 
@@ -152,7 +152,7 @@
           <a href="/#order">Контакты</a>
           <a href="/order">Оставить заявку</a>
           <a href="tel:+79126336319">Позвонить +7 (912) 633-63-19</a>
-          
+          <a href="https://t.me/banyavnetrybot">Telegram-бот</a>
           <a href="/privacy">Политика конфиденциальности</a>
         </div>
       </details>
@@ -195,9 +195,9 @@
     <div>
       <p class="eyebrow">Наши услуги</p>
       <h2>Комплексный подход к&nbsp;отделке парных</h2>
-      <p class="mute" style="max-width:34em">Внутренняя отделка под ключ: полы, стены, потолок, печной угол и полки.
+      <p class="sub">Внутренняя отделка под ключ: полы, стены, потолок, печной угол и полки.
         Состав работ и число этапов фиксируем в смете после замера — можно взять всё или только часть.</p>
-      <a class="btn" href="#stages">Как идёт работа</a>
+      <div class="acts"><a class="btn" href="#stages">Как идёт работа</a></div>
     </div>
     <div class="service-cards">
       
@@ -230,7 +230,7 @@
   <div class="wrap advantages">
     <div>
       <h2>Почему выбирают нас</h2>
-      <div class="advantages__grid" style="margin-top:30px">
+      <div class="advantages__grid">
         
           <div class="advantage">
             <span class="advantage__icon"><svg class="icon " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.3 2.6 2.6 5-5.3"/></svg></span>
@@ -271,7 +271,7 @@
     <div class="works-head">
       <div>
         <h2>Наши работы</h2>
-        <p class="mute" style="margin:0">Примеры выполненных проектов</p>
+        <p class="sub">Примеры выполненных проектов</p>
       </div>
       <a class="btn" href="#gallery">Смотреть все работы</a>
     </div>
@@ -290,8 +290,10 @@
 
 <section class="section--alt" id="gallery">
   <div class="wrap">
-    <h2>Все работы</h2>
-    <p class="mute" style="max-width:36em;margin:0">Парные, печные углы и авторский декор: подсветка, спилы, каменная и соляная облицовка.</p>
+    <div class="section-head">
+      <h2>Все работы</h2>
+      <p class="sub">Парные, печные углы и авторский декор: подсветка, спилы, каменная и соляная облицовка.</p>
+    </div>
     <div class="gal">
       
         <button type="button" data-i="0" aria-label="Открыть фото: Сруб и тёмные полки">
@@ -384,6 +386,86 @@
           <span>Полки и пол со сливом</span>
         </button>
       
+        <button type="button" data-i="18" aria-label="Открыть фото: Электропечь Harvia у стены">
+          <img loading="lazy" src="/static/works/work-19.jpg" alt="Электропечь Harvia в углу парной, стены обшиты светлой вагонкой" width="900" height="1200">
+          <span>Электропечь Harvia у стены</span>
+        </button>
+      
+        <button type="button" data-i="19" aria-label="Открыть фото: Обшивка стен и потолка">
+          <img loading="lazy" src="/static/works/work-20.jpg" alt="Парная с обшивкой светлой вагонкой и потолком из доски" width="900" height="1200">
+          <span>Обшивка стен и потолка</span>
+        </button>
+      
+        <button type="button" data-i="20" aria-label="Открыть фото: Потолок с панно из спилов">
+          <img loading="lazy" src="/static/works/work-21.jpg" alt="Потолок с панно из спилов и подсветкой по контуру" width="900" height="1200">
+          <span>Потолок с панно из спилов</span>
+        </button>
+      
+        <button type="button" data-i="21" aria-label="Открыть фото: Панно из спилов и подсветка">
+          <img loading="lazy" src="/static/works/work-22.jpg" alt="Потолок из срезов дерева с лентой подсветки по периметру" width="900" height="1200">
+          <span>Панно из спилов и подсветка</span>
+        </button>
+      
+        <button type="button" data-i="22" aria-label="Открыть фото: Полки в два яруса с подсветкой">
+          <img loading="lazy" src="/static/works/work-23.jpg" alt="Полки в два яруса со скрытой подсветкой и полом из плитки" width="900" height="1200">
+          <span>Полки в два яруса с подсветкой</span>
+        </button>
+      
+        <button type="button" data-i="23" aria-label="Открыть фото: Подсветка полков">
+          <img loading="lazy" src="/static/works/work-24.jpg" alt="Полки с подсветкой и потолок с панно из спилов" width="900" height="1200">
+          <span>Подсветка полков</span>
+        </button>
+      
+        <button type="button" data-i="24" aria-label="Открыть фото: Каркас под обшивку">
+          <img loading="lazy" src="/static/works/work-25.jpg" alt="Каркас потолка и стен перед обшивкой вагонкой" width="900" height="1200">
+          <span>Каркас под обшивку</span>
+        </button>
+      
+        <button type="button" data-i="25" aria-label="Открыть фото: Каркас полков и печь">
+          <img loading="lazy" src="/static/works/work-26.jpg" alt="Каркас полков под обшивку и электропечь Harvia в парной" width="900" height="1200">
+          <span>Каркас полков и печь</span>
+        </button>
+      
+        <button type="button" data-i="26" aria-label="Открыть фото: Цветная подсветка и стена-рельеф">
+          <img loading="lazy" src="/static/works/work-27.jpg" alt="Парная с зелёной и оранжевой подсветкой и рельефной стеной" width="900" height="1200">
+          <span>Цветная подсветка и стена-рельеф</span>
+        </button>
+      
+        <button type="button" data-i="27" aria-label="Открыть фото: Анатомический лежак у стены">
+          <img loading="lazy" src="/static/works/work-28.jpg" alt="Парная с изогнутым лежаком, полками и цветной подсветкой" width="900" height="1200">
+          <span>Анатомический лежак у стены</span>
+        </button>
+      
+        <button type="button" data-i="28" aria-label="Открыть фото: Печь в камне с подсветкой">
+          <img loading="lazy" src="/static/works/work-29.jpg" alt="Печь в каменной облицовке с подсветкой, дымоходом и трапом" width="900" height="1200">
+          <span>Печь в камне с подсветкой</span>
+        </button>
+      
+        <button type="button" data-i="29" aria-label="Открыть фото: Лежаки и подсветка по контуру">
+          <img loading="lazy" src="/static/works/work-30.jpg" alt="Лежаки в парной с подсветкой и рельефной стеной" width="900" height="1200">
+          <span>Лежаки и подсветка по контуру</span>
+        </button>
+      
+        <button type="button" data-i="30" aria-label="Открыть фото: Парная с окном и смесителем">
+          <img loading="lazy" src="/static/works/work-31.jpg" alt="Парная: лежаки, окно и смеситель у полка" width="900" height="1200">
+          <span>Парная с окном и смесителем</span>
+        </button>
+      
+        <button type="button" data-i="31" aria-label="Открыть фото: Смеситель у полка">
+          <img loading="lazy" src="/static/works/work-32.jpg" alt="Смеситель из нержавеющей стали с гибкой подводкой под полком" width="900" height="1200">
+          <span>Смеситель у полка</span>
+        </button>
+      
+        <button type="button" data-i="32" aria-label="Открыть фото: Потолок из спилов, обшивка липой">
+          <img loading="lazy" src="/static/works/work-33.jpg" alt="Потолок с панно из спилов и стены, обшитые светлой вагонкой" width="900" height="1200">
+          <span>Потолок из спилов, обшивка липой</span>
+        </button>
+      
+        <button type="button" data-i="33" aria-label="Открыть фото: Пульт подсветки и термостат">
+          <img loading="lazy" src="/static/works/work-34.jpg" alt="Пульт управления подсветкой и термостат печи на стене парной" width="900" height="1200">
+          <span>Пульт подсветки и термостат</span>
+        </button>
+      
     </div>
   </div>
 </section>
@@ -391,8 +473,11 @@
 
 <section id="stages">
   <div class="wrap">
-    <h2>Этапы — под вашу баню</h2>
-    <p class="mute" style="max-width:38em;margin:0">Состав, число и сроки этапов фиксируем в смете после замера: можно взять всё под ключ или только часть. Каждый этап вы принимаете отдельно и оплачиваете после приёмки.</p>
+    <div class="section-head">
+      <h2>Этапы — под вашу баню</h2>
+      <p class="sub">Состав, число и сроки этапов фиксируем в смете после замера: можно взять всё под ключ или только часть.
+        Каждый этап вы принимаете отдельно и оплачиваете после приёмки.</p>
+    </div>
     <div class="stages">
       <div><b>01</b><h3 class="h3">Полы под ключ</h3><p>Лаги, утепление, гидроизоляция, черновой и чистовой пол, слив, трап, обработка.</p></div>
       <div><b>02</b><h3 class="h3">Черновая отделка</h3><p>Утепление стен и потолка, пароизоляция фольгой, обрешётка, вентиляционный зазор.</p></div>
@@ -440,7 +525,7 @@
     <div>
       <p class="eyebrow">Материалы и документы</p>
       <h2>Спокойно по документам</h2>
-      <p class="mute">Правила прописаны в договоре и регламенте работ. Вы знаете, что будет и когда.</p>
+      <p class="sub">Правила прописаны в договоре и регламенте работ. Вы знаете, что будет и когда.</p>
     </div>
     <ul class="list">
       <li><b>Смета и этапы — под ваш объект</b><span class="mute">Число этапов, их состав и сроки определяются индивидуально по результатам замера и фиксируются в смете. Можно взять и часть работ.</span></li>
@@ -456,8 +541,10 @@
 
 <section id="cases">
   <div class="wrap">
-    <h2>Кейсы</h2>
-    <p class="mute" style="max-width:38em;margin:0">Что сделано на конкретных объектах. Фото — с наших работ.</p>
+    <div class="section-head">
+      <h2>Кейсы</h2>
+      <p class="sub">Что сделано на конкретных объектах. Фото — с наших работ.</p>
+    </div>
     <div class="cases">
       
         <article class="case">
@@ -527,7 +614,7 @@
         </article>
       
     </div>
-    <p class="mute" style="margin-top:24px;font-size:14px">Площадь и стоимость по объектам не публикуем: итог зависит от размеров помещений и состава работ. Смета — после замера.</p>
+    <p class="mute cases__note">Площадь и стоимость по объектам не публикуем: итог зависит от размеров помещений и состава работ. Смета — после замера.</p>
   </div>
 </section>
 
@@ -613,6 +700,25 @@
 </section>
 
 
+<section id="bot">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">Бот в Telegram</p>
+      <h2>Спросить, не дожидаясь звонка</h2>
+      <p class="sub">Бот отвечает по прайсу, регламенту и договору: что входит в этап, сколько стоит работа, какие материалы допустимы в парной. Там же можно оставить заявку на замер.</p>
+    </div>
+    <div>
+      <ul class="list">
+        <li><b>Цены с номером позиции прайса</b><span class="mute">53 позиции: демонтаж, пол, потолок, стены, полки, печной угол, вентиляция.</span></li>
+        <li><b>Условия с пунктом договора</b><span class="mute">Гарантия, приёмка, оплата этапов, ответственность сторон.</span></li>
+      </ul>
+      <div class="acts acts--spaced">
+        <a class="btn fill" href="https://t.me/banyavnetrybot"><svg class="icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 3.5 3.5 10.6l6.3 2.6 2.6 6.3 8.1-16Z"/><path d="m9.8 13.2 4.4-4.4"/></svg> Открыть бота</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 
 <dialog id="lb"><img alt=""></dialog>
 
@@ -644,15 +750,19 @@
           <div class="footer-social">
             
             
+              <a href="https://t.me/banyavnetrybot" aria-label="Telegram" rel="noopener">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 4.3 2.9 11.5c-.9.3-.9 1.5 0 1.8l4.6 1.6 1.7 5.4c.2.7 1.1.9 1.6.3l2.5-2.6 4.6 3.4c.6.4 1.4.1 1.6-.6l3-14.7c.2-.9-.7-1.6-1.5-1.3ZM8.9 14.1l9.6-6.3-7.9 7.2-.3 3-1.4-3.9Z"/></svg>
+              </a>
+            
           </div>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Евгений. Отделка парных. Все права защищены. Обновлено 20.12.2026.</span>
+        <span>© 2026 Евгений. Отделка парных. Все права защищены. Обновлено 14.12.2026.</span>
         <nav class="footer-links" aria-label="Служебные ссылки">
           <a href="/privacy">Политика конфиденциальности</a>
           <a href="/sitemap.xml">Карта сайта</a>
-          
+          <a href="/demo">Демо ролика</a>
         </nav>
       </div>
     </div>
