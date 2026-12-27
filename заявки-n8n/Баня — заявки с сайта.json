@@ -99,8 +99,34 @@
       },
       {
         "parameters": {
+          "chatId": "271300574",
+          "text": "={{ $('Проверка заявки').first().json.admin_text }}",
+          "additionalFields": {
+            "appendAttribution": false,
+            "disable_web_page_preview": true,
+            "parse_mode": "HTML"
+          }
+        },
+        "id": "b1a2c3d4-0012-4a00-9000-0000000012",
+        "name": "Карточка клиенту",
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          1020,
+          200
+        ],
+        "credentials": {
+          "telegramApi": {
+            "id": "BanyaTgBotChar01",
+            "name": "Бот бани (banyavnetrybot)"
+          }
+        },
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
           "respondWith": "json",
-          "responseBody": "={{ $('Карточка в Telegram').first().json.error ? { ok: false, error: 'Заявка не ушла: карточка не передана в Telegram.' } : { ok: true, message: 'Заявка принята. Перезвоним в рабочее время.' } }}",
+          "responseBody": "={{ ($('Карточка в Telegram').first().json.error && $('Карточка клиенту').first().json.error) ? { ok: false, error: 'Заявка не ушла: карточка не передана в Telegram.' } : { ok: true, message: 'Заявка принята. Перезвоним в рабочее время.' } }}",
           "options": {}
         },
         "id": "b1a2c3d4-0006-4a00-9000-000000000006",
@@ -108,7 +134,7 @@
         "type": "n8n-nodes-base.respondToWebhook",
         "typeVersion": 1.1,
         "position": [
-          1060,
+          1280,
           100
         ]
       },
@@ -177,7 +203,7 @@
       },
       {
         "parameters": {
-          "content": "## Баня — заявки с сайта\n\nФорма на `bany-evgenya.vercel.app` отправляет имя, телефон и описание сюда,\nна вебхук `POST /webhook/banya-booking`.\n\n- **Проверка заявки** — чистит поля, отсекает роботов (скрытое поле `website`) и мусор.\n- **Карточка в Telegram** — заявка уходит в чат из поля `chatId`. Там стоит `1094249083`\n  (чат Евгения), а отправляет её подключение «Бот бани»: заявки этого сайта не идут\n  через бота личного сайта.\n- Форме возвращается `{\"ok\": true}`, если карточка ушла, и `{\"ok\": false}`, если нет —\n  на сайте это подписано честно: «Заявка не ушла, позвоните».\n\nАдрес вебхука наружу: `https://<туннель>-5679.euw.devtunnels.ms/webhook/banya-booking`.\nПорт 5679 ведёт в прокси, который пропускает только `/webhook/*`.",
+          "content": "## Баня — заявки с сайта\n\nФорма на `bany-evgenya.vercel.app` отправляет имя, телефон и описание сюда,\nна вебхук `POST /webhook/banya-booking`.\n\n- **Проверка заявки** — чистит поля, отсекает роботов (скрытое поле `website`) и мусор.\n- **Карточка в Telegram** — заявка уходит в чат из поля `chatId`. Там стоит `1094249083`\n  (чат Евгения), а отправляет её подключение «Бот бани»: заявки этого сайта не идут\n  через бота личного сайта.\n- **Карточка клиенту** — та же заявка уходит вторым получателем в чат `271300574`.\n  Оба узла с `onError: continueRegularOutput`: падение одного не мешает другому.\n- Форме возвращается `{\"ok\": true}`, если карточка дошла хотя бы одному получателю,\n  и `{\"ok\": false}`, если не дошла никому — на сайте это подписано честно:\n  «Заявка не ушла, позвоните».\n\nАдрес вебхука наружу: `https://<туннель>-5679.euw.devtunnels.ms/webhook/banya-booking`.\nПорт 5679 ведёт в прокси, который пропускает только `/webhook/*`.",
           "height": 460,
           "width": 460,
           "color": 4
@@ -234,6 +260,17 @@
         ]
       },
       "Карточка в Telegram": {
+        "main": [
+          [
+            {
+              "node": "Карточка клиенту",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Карточка клиенту": {
         "main": [
           [
             {

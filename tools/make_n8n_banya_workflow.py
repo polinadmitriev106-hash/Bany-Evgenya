@@ -21,6 +21,12 @@ WORKFLOW_ID = "BanyaZayavki001"  # 16 знаков, как у остальных
 # не попадают: у каждого сайта свой бот, и этот чат получает только заявки бани.
 CHAT_ID = "1094249083"
 
+# Второй получатель — чат клиента (записан 22.12.2026 по просьбе Полины, user id 268651184).
+# Карточка уходит и Евгению, и сюда: если один чат отвалится, заявка всё равно дойдёт.
+# Условие то же — человек должен сам написать боту бани, иначе Telegram ответит
+# «chat not found» и карточка не уйдёт (воркфлоу из-за этого не падает).
+CLIENT_CHAT_ID = "271300574"
+
 # Каким ботом отправляются карточки. Подключение заведено под бота бани
 # (@banyavnetrybot) — того же, что стоит в .env проекта; карточки с других сайтов
 # этот бот не отправляет.
@@ -72,14 +78,17 @@ STICKY_TEXT = """## Баня — заявки с сайта
 - **Карточка в Telegram** — заявка уходит в чат из поля `chatId`. Там стоит `1094249083`
   (чат Евгения), а отправляет её подключение «Бот бани»: заявки этого сайта не идут
   через бота личного сайта.
-- Форме возвращается `{"ok": true}`, если карточка ушла, и `{"ok": false}`, если нет —
-  на сайте это подписано честно: «Заявка не ушла, позвоните».
+- **Карточка клиенту** — та же заявка уходит вторым получателем в чат `271300574`.
+  Оба узла с `onError: continueRegularOutput`: падение одного не мешает другому.
+- Форме возвращается `{"ok": true}`, если карточка дошла хотя бы одному получателю,
+  и `{"ok": false}`, если не дошла никому — на сайте это подписано честно:
+  «Заявка не ушла, позвоните».
 
 Адрес вебхука наружу: `https://<туннель>-5679.euw.devtunnels.ms/webhook/banya-booking`.
 Порт 5679 ведёт в прокси, который пропускает только `/webhook/*`."""
 
 
-def build(site_origin: str, chat_id: str) -> list[dict]:
+def build(site_origin: str, chat_id: str, client_chat_id: str) -> list[dict]:
     nodes = [
         {
             "parameters": {
@@ -148,10 +157,36 @@ def build(site_origin: str, chat_id: str) -> list[dict]:
             "onError": "continueRegularOutput",
         },
         {
+            # второй получатель: та же карточка уходит в чат клиента. Ошибка здесь
+            # тоже не роняет воркфлоу — заявка уже ушла Евгению.
+            # Текст берётся из «Проверка заявки», а не из $json: после первого узла
+            # Telegram в $json лежит ответ sendMessage, и $json.admin_text пустой —
+            # Telegram ответит «message text is empty» (проверено на тесте 22.12.2026).
+            "parameters": {
+                "chatId": client_chat_id,
+                "text": "={{ $('Проверка заявки').first().json.admin_text }}",
+                "additionalFields": {
+                    "appendAttribution": False,
+                    "disable_web_page_preview": True,
+                    "parse_mode": "HTML",
+                },
+            },
+            "id": "b1a2c3d4-0012-4a00-9000-0000000012",
+            "name": "Карточка клиенту",
+            "type": "n8n-nodes-base.telegram",
+            "typeVersion": 1.2,
+            "position": [1020, 200],
+            "credentials": {"telegramApi": TELEGRAM_CREDENTIAL},
+            "onError": "continueRegularOutput",
+        },
+        {
             "parameters": {
                 "respondWith": "json",
+                # ok:false только если карточку не принял никто из двоих: дошла одному —
+                # заявка не потеряна, и форма не гонит человека звонить зря
                 "responseBody": (
-                    "={{ $('Карточка в Telegram').first().json.error "
+                    "={{ ($('Карточка в Telegram').first().json.error "
+                    "&& $('Карточка клиенту').first().json.error) "
                     "? { ok: false, error: 'Заявка не ушла: карточка не передана в Telegram.' } "
                     ": { ok: true, message: 'Заявка принята. Перезвоним в рабочее время.' } }}"
                 ),
@@ -161,7 +196,7 @@ def build(site_origin: str, chat_id: str) -> list[dict]:
             "name": "Ответ: заявка принята",
             "type": "n8n-nodes-base.respondToWebhook",
             "typeVersion": 1.1,
-            "position": [1060, 100],
+            "position": [1280, 100],
         },
         {
             "parameters": {
@@ -233,7 +268,8 @@ def build(site_origin: str, chat_id: str) -> list[dict]:
         "Заявка с сайта": {"main": main("Проверка заявки")},
         "Проверка заявки": {"main": main("Заявка валидна?")},
         "Заявка валидна?": {"main": [main("Карточка в Telegram")[0], main("Это робот?")[0]]},
-        "Карточка в Telegram": {"main": main("Ответ: заявка принята")},
+        "Карточка в Telegram": {"main": main("Карточка клиенту")},
+        "Карточка клиенту": {"main": main("Ответ: заявка принята")},
         "Это робот?": {"main": [main("Ответ: принято молча")[0], main("Ответ: заявка не принята")[0]]},
     }
 
@@ -255,13 +291,17 @@ def main() -> int:
     parser.add_argument("--out", required=True, help="куда записать JSON")
     parser.add_argument("--site", default="https://bany-evgenya.vercel.app", help="адрес сайта")
     parser.add_argument("--chat-id", default=CHAT_ID, help="чат для карточек")
+    parser.add_argument("--client-chat-id", default=CLIENT_CHAT_ID, help="второй чат для карточек")
     args = parser.parse_args()
 
-    data = build(args.site, args.chat_id)
+    data = build(args.site, args.chat_id, args.client_chat_id)
     target = Path(args.out)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Готово: {target} (узлов: {len(data[0]['nodes'])}, чат: {args.chat_id})")
+    print(
+        f"Готово: {target} (узлов: {len(data[0]['nodes'])}, "
+        f"чаты: {args.chat_id}, {args.client_chat_id})"
+    )
     return 0
 
 
