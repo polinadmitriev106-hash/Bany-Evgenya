@@ -1,30 +1,49 @@
-# Запуск: docker compose up --build
+# Запуск:      docker compose up -d --build
+# Логи:        docker compose logs -f app
+# Проверка:    docker compose ps
 # С PostgreSQL: docker compose --profile postgres up --build
 #   и в .env: DATABASE_URL=postgresql+asyncpg://app:app@db:5432/app
+#
+# Данные лежат в папках на хосте, а не внутри контейнера: пересборка бота их не трогает,
+# а перенести их на другой сервер можно обычным rsync. Папки на сервере должны
+# принадлежать UID 1000 (в контейнере это appuser):
+#   mkdir -p data && sudo chown -R 1000:1000 data "$BACKUPS_HOST_DIR"
 services:
   app:
     build: .
+    image: banya-bot:latest
     env_file: .env
     environment:
       WEB_HOST: 0.0.0.0
       WEB_PORT: "8000"
     ports:
-      - "127.0.0.1:8000:8000"   # только с этого компьютера; наружу через nginx/Caddy с HTTPS
+      - "127.0.0.1:8000:8000"   # только с самого сервера; наружу через nginx/Caddy с HTTPS
     volumes:
-      - appdata:/app/data   # база SQLite и ролики переживут перезапуск
+      - ./data:/app/data                          # база SQLite и ролики
+      - ${BACKUPS_HOST_DIR:-./backups}:/backups   # копии базы вне проекта; в .env: BACKUP_DIR=/backups
     restart: unless-stopped
+    stop_grace_period: 30s      # даём очереди и опросу Telegram закрыться по-человечески
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   db:
     image: postgres:16-alpine
     profiles: ["postgres"]
     environment:
       POSTGRES_USER: app
-      POSTGRES_PASSWORD: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}   # смените, если включаете профиль postgres
       POSTGRES_DB: app
     volumes:
       - pgdata:/var/lib/postgresql/data
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
-  appdata:
   pgdata:

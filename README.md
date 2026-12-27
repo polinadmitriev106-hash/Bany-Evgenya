@@ -306,15 +306,22 @@ docker compose up --build
 
 Хватит VPS на 2 vCPU, 2-4 ГБ памяти и 20 ГБ диска.
 
-1. Установите Docker на сервер (на Ubuntu: `curl -fsSL https://get.docker.com | sh`).
+Подробная пошаговая инструкция со всеми командами — в [ПЕРЕНОС-НА-VPS.md](ПЕРЕНОС-НА-VPS.md). Коротко:
+
+1. Установите Docker Engine и Compose из официального репозитория Docker (команды в инструкции; `get.docker.com` не используем).
 2. Скопируйте папку проекта на сервер (например через `scp` или `git clone` вашего приватного репозитория).
 3. Создайте `.env` на сервере. Обязательно:
    ```
    BASE_URL=https://video.ваш-домен.ru
    SECRET_KEY=длинная-случайная-строка
    ADMIN_TOKEN=надёжный-пароль
+   BACKUP_DIR=/backups
+   BACKUPS_HOST_DIR=/opt/banya/backups
+   TRUST_PROXY=true
    ```
 4. Запустите в фоне: `docker compose up -d --build`. Логи: `docker compose logs -f app`.
+   Папки `data/` и папка копий на сервере должны принадлежать UID 1000:
+   `sudo chown -R 1000:1000 data /opt/banya/backups`.
 5. Направьте поддомен на IP сервера (A-запись у регистратора домена).
 6. Поставьте перед приложением веб-сервер с HTTPS. Самый простой вариант Caddy, он сам получает сертификат. Файл `/etc/caddy/Caddyfile`:
    ```
@@ -322,7 +329,7 @@ docker compose up --build
        reverse_proxy 127.0.0.1:8000
    }
    ```
-   Можно и nginx с certbot. Порт 8000 лучше закрыть файрволом снаружи.
+   Можно и nginx с certbot (пример конфига — в инструкции). Порт приложения уже привязан к `127.0.0.1`, наружу его открывать не нужно.
 7. Проверьте `https://video.ваш-домен.ru/healthz`.
 
 На https cookie кабинета ставится с флагом Secure автоматически. Бот работает через long polling, открывать порт для Telegram не нужно.
